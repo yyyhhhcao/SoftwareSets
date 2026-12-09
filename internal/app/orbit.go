@@ -937,7 +937,7 @@ func (a *app) topRight(c *ui.Context) {
 				a.toggleAlwaysOnTop()
 			}
 		}
-		if a.mode == modeHongguo && a.hg != nil && a.hg.showsGrid() {
+		if !a.fourPlatformsOnly && a.mode == modeHongguo && a.hg != nil && a.hg.showsGrid() {
 			// Smaller cards, about twice the dramas to a screen (#199).
 			if iconButton(c.Key("hg-dense"), iconGridDense, 16, onOff(a.hgDenseGrid, pal.strong, pal.muted), onOff(a.hgDenseGrid, "标准排列", "紧凑排列")).Clicked() {
 				a.hgDenseGrid = !a.hgDenseGrid
@@ -945,12 +945,15 @@ func (a *app) topRight(c *ui.Context) {
 		}
 		if a.isShortVideo() {
 			if !a.isTikTok() {
-				if iconButton(c.Key("dm"), iconChat, 16, onOff(a.dms != nil, pal.strong, pal.muted), onOff(a.dms != nil, "收起私信", "私信")).Clicked() {
+				if iconButton(c.Key("dm"), iconChat, 16, onOff(a.dms != nil || a.dmUnread > 0, pal.accent, pal.muted), onOff(a.dms != nil, "收起私信", "私信")).Clicked() {
 					if a.dms != nil {
 						a.dms = nil
 					} else {
 						a.openDMs()
 					}
+				}
+				if a.dmUnread > 0 {
+					ui.Text(c, fmt.Sprintf("%d", a.dmUnread)).FontSize(11).TextColor(pal.accent)
 				}
 				ui.Box(c.Key("bell-wrap")).Children(func() {
 					if iconButton(c.Key("bell"), iconBell, 16, onOff(a.notes != nil, pal.strong, pal.muted), onOff(a.notes != nil, "收起通知", "通知")).Clicked() {

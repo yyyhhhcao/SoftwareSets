@@ -4,6 +4,10 @@ package app
 // A line with verbs is a template: tl fills in the values it finds there.
 // go test -run TestEnglishHasEveryString lists the strings it lacks.
 var enText = map[string]string{
+	"私信已发送":           "Message sent",
+	"抖音：收到新私信":        "Douyin: new direct message",
+	"抖音新私信":           "New Douyin message",
+	"收到新的私信，点击打开私信列表": "You have new messages. Click to open your inbox.",
 	"关于":                  "About",
 	"本项目由 margbug01 原创开发": "An original project by margbug01",
 	"高级 · 红果设置":           "Advanced · Hongguo settings",

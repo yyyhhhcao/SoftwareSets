@@ -38,6 +38,7 @@ func (a *app) ensureXHS() *xhsApp {
 		return x
 	}
 	x.view, x.err = view, ""
+	view.Page().SetZoomFactor(xhsZoom(a.xhsGridDensity))
 	return x
 }
 
@@ -61,11 +62,13 @@ func (a *app) xhsView(c *ui.Context) {
 			ui.Row(c.Key("xhs-topbar")).Height(topBarHeight).Padding(0, 8, 0, brandBarLeft()).Gap(8).
 				AlignItems(ui.Center).DragWindow().Children(func() {
 				a.brandSwitcher(c)
-				if ui.Button(c.Key("xhs-home"), tl("发现首页")).Clicked() && x.view != nil {
-					_ = x.view.Page().LoadURL(xhsExploreURL)
-				}
-				if ui.Button(c.Key("xhs-refresh"), tl("刷新")).Clicked() && x.view != nil {
-					x.view.Page().Reload()
+
+			})
+			ui.Row(c.Key("xhs-layout-tools")).Height(42).PaddingX(16).Justify(ui.End).AlignItems(ui.Center).Children(func() {
+				before := a.xhsGridDensity
+				layoutDensityBar(c, "xhs", &a.xhsGridDensity)
+				if before != a.xhsGridDensity && x.view != nil {
+					x.view.Page().SetZoomFactor(xhsZoom(a.xhsGridDensity))
 				}
 			})
 			if x.view != nil {
@@ -84,4 +87,15 @@ func (a *app) xhsView(c *ui.Context) {
 		})
 		a.topRight(c)
 	})
+}
+
+func xhsZoom(density string) float64 {
+	switch density {
+	case "medium":
+		return 1
+	case "compact":
+		return 0.8
+	default:
+		return 1.2
+	}
 }

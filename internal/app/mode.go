@@ -172,6 +172,9 @@ func (a *app) ensureHG() *hgApp {
 	}
 	cfg := a.hgConfig()
 	h := newHGApp(cfg)
+	if a.fourPlatformsOnly {
+		h.root = hgRootDiscover
+	}
 	newSvc := a.newHGService
 	if newSvc == nil {
 		newSvc = func(c hg.Config) (hg.Service, error) {

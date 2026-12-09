@@ -130,6 +130,7 @@ func (a *app) sendDM(d *dms, i int) {
 		d.err = fmt.Sprintf("私信最多 %d 字", dy.MaxDMMessageChars)
 		return
 	}
+	d.revision++
 	d.sending = true
 	d.err = ""
 	d.buf.Set("")
@@ -142,6 +143,7 @@ func (a *app) sendDM(d *dms, i int) {
 			ch.Msgs = append(ch.Msgs, sent...)
 			if err != nil {
 				d.err = "发送失败：" + err.Error()
+				a.toast = d.err
 				if unsentText != "" {
 					d.buf.Set(unsentText)
 				}
@@ -150,6 +152,7 @@ func (a *app) sendDM(d *dms, i int) {
 			}
 			d.err = ""
 			d.wantFocus = true
+			a.toast = "私信已发送"
 		})
 	}()
 }

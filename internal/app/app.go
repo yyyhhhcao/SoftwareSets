@@ -645,7 +645,11 @@ type app struct {
 	hgFeedEpisodes       bool   // 刷剧's wheel and ↑/↓ go to another episode before another drama (#62)
 	hgNextSeasonOff      bool   // a season's last episode ends there, not on the next season's first (#189)
 	hgSourceReader       bool   // Media Engine here rejected 红果's HEVC: open episodes with Source Reader (#52)
-	hgDenseGrid          bool   // 红果's series grids show smaller cards, more to a screen (#199)
+	hgGridDensity        string
+	xhsGridDensity       string
+	dmWatch              dmWatcher
+	dmUnread             int
+	hgDenseGrid          bool // 红果's series grids show smaller cards, more to a screen (#199)
 	hgSignerURLBox       ui.Handle
 	hgSignerTokenBox     ui.Handle
 	hgSignerURLFocused   bool
@@ -721,11 +725,12 @@ type notes struct {
 // show of them that the messages leave out, and what a click plays at once;
 // one asked for and not yet read has no ID.
 type dms struct {
-	chats   []dy.Chat
-	open    int
-	loading bool
-	msg     string
-	works   map[string]dy.Video
+	revision uint64
+	chats    []dy.Chat
+	open     int
+	loading  bool
+	msg      string
+	works    map[string]dy.Video
 
 	// the reply being composed to the open chat
 	buf       ui.TextBuffer
@@ -786,6 +791,7 @@ func (a *app) playShare(d *dms, s dy.Share) {
 // notifications; reading them marks nothing read.
 func (a *app) openDMs() {
 	a.sheet, a.notes = nil, nil
+	a.dmUnread = 0
 	d := &dms{open: -1}
 	a.dms = d
 	a.refreshDMs(d)
@@ -4541,7 +4547,7 @@ func Run() error {
 			launchNotice = id
 			return
 		}
-		if a.hgOpenReleaseNotice(id) {
+		if a.openDMNotice(id) || a.hgOpenReleaseNotice(id) {
 			mygo.App.Focus()
 			a.win.Invalidate()
 		}
@@ -4570,6 +4576,7 @@ func Run() error {
 		// drawn for the system's appearance, black on a dark page (#57, #59).
 		a.applyThemeSource()
 		stopReleases := a.hgWatchReleases()
+		stopDMWatch := a.watchDMs()
 		mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { a.quitting = true })
 		a.quit = mygo.App.Quit
 		a.applyBossKey()
@@ -4608,6 +4615,7 @@ func Run() error {
 		a.win.OnMinimize(func() { a.post(a.minimizedToTray) }) // out of the minimize's own messages
 		a.win.OnClosed(func() {
 			stopReleases()
+			stopDMWatch()
 			a.hgClose()
 			a.biliClose()
 			a.xhsClose()
@@ -4680,7 +4688,9 @@ func Run() error {
 			a.startDouyinServices()
 		}
 		if launchNotice != "" {
-			a.hgOpenReleaseNotice(launchNotice)
+			if !a.openDMNotice(launchNotice) {
+				a.hgOpenReleaseNotice(launchNotice)
+			}
 		}
 		if port := os.Getenv("MYDOUYIN_DM_PORT"); port != "" {
 			if srv, link, err := a.startDMWeb(port); err != nil {
