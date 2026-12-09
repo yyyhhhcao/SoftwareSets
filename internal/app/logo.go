@@ -11,13 +11,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// logo.png is the app icon's rounded square alone, without the room Apple's
-// grid leaves around it, drawn from resources/icon.svg at 128 pixels.
+// logo.png is the gift-box application icon at 128 pixels, generated from
+// resources/icon.png by go run ./cmd/appicons. Platform logos are separate.
 //
 //go:embed logo.png
 var logoPNG []byte
 
-// logo is the app's icon, at the top left beside its name.
+// logo is the application identity; platform switchers use modeLogo instead.
 var logo = func() *ui.Bitmap {
 	b, err := ui.DecodeBitmap(logoPNG)
 	if err != nil {

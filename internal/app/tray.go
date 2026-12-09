@@ -8,7 +8,8 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// tray.png is logo.png at 32 pixels, the size a tray icon is drawn at.
+// tray.png is the same gift-box source as the application icon, rendered at
+// 32 pixels by go run ./cmd/appicons for Retina/menu-bar and Windows tray use.
 //
 //go:embed tray.png
 var trayPNG []byte
