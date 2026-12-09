@@ -599,6 +599,14 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool, sideW float32) 
 	hasTopBar := a.splitHorizontal() || a.split.zoomed
 	bar := c.TitleBar()
 	topH := max(float32(topBarHeight), bar.Bottom)
+	if a.fourPlatformsOnly && side != modeNone {
+		p := &a.split.picker
+		if p.mode != a.split.side {
+			p.gen++
+			p.mode, p.query, p.searched, p.results, p.searching, p.searchErr = a.split.side, "", "", nil, false, ""
+			p.section = ""
+		}
+	}
 	picking := side != modeNone && !book && (a.split.picker.open || !playing)
 	// A mode dragged out of the menu or the dock goes here (split_drag.go),
 	// the hint over the picture, which would hide it.
@@ -613,6 +621,9 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool, sideW float32) 
 		pane.Background(ui.Color{})
 	}
 	pane.Children(func() {
+		if a.fourPlatformsOnly && side != modeNone && !book {
+			defer func() { a.sideNavigation(c, pane.Bounds().H, picking) }()
+		}
 		if over {
 			defer a.dropHint(c, dragged.mode, onOff(!picking && playing && sp.vp != nil, vid, pal), true)
 		}
@@ -660,7 +671,7 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool, sideW float32) 
 		}
 		ui.Row(c.Key("split-side-body")).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
 			if a.fourPlatformsOnly && side != modeNone {
-				a.sideNavigation(c)
+				ui.Box(c.Key("split-side-nav-space")).Width(contentLeft).Shrink(0)
 			}
 			stage := ui.ButtonBase(c.Key("split-side-stage")).Grow(1).Clip().FocusRing(false).Label(tl("副栏画面"))
 			stageBg := pal.bg
@@ -671,7 +682,7 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool, sideW float32) 
 				surface.background(c, stageBg)
 				switch {
 				case picking:
-					a.sidePicker(c, playing, sideW-onOff(a.fourPlatformsOnly, float32(56), 0))
+					a.sidePicker(c, playing, sideW-onOff(a.fourPlatformsOnly && side != modeNone, contentLeft, 0))
 					return
 				case playing && sp.vp != nil:
 					surface.video(c, sp.vp, a.split.sideCover, ui.Element{}, 0).Fill().Fit(onOff(a.split.sideCover, ui.Cover, ui.Contain))

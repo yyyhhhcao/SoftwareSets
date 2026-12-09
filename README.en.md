@@ -17,9 +17,9 @@ Each platform's session is stored locally and restored when possible. An expired
 
 ## Run
 
-On macOS 13 or later, download the [MyEnjoy 0.0.2 universal DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.2/myenjoy-0.0.2.dmg) for Apple Silicon and Intel Macs. Open the DMG and drag MyEnjoy.app to Applications. This release is not notarized by Apple, so macOS may require you to allow it in Security settings on first launch.
+On macOS 13 or later, download the [MyEnjoy 0.0.3 universal DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.3/myenjoy-0.0.3.dmg) for Apple Silicon and Intel Macs. Open the DMG and drag MyEnjoy.app to Applications. This release is not notarized by Apple, so macOS may require you to allow it in Security settings on first launch.
 
-For 64-bit Windows 10 or 11, download the standalone [MyEnjoy 0.0.2 EXE](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.2/MyEnjoy-0.0.2-windows-x64.exe). It is unsigned, so Windows may display a security warning. It has not yet been launched on a Windows machine for verification.
+For 64-bit Windows 10 or 11, download the standalone [MyEnjoy 0.0.3 EXE](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.3/MyEnjoy-0.0.3-windows-x64.exe). It is unsigned, so Windows may display a security warning. It has not yet been launched on a Windows machine for verification.
 
 Go 1.27.3 or later is required.
 
@@ -31,7 +31,7 @@ go tool mygo build -platform darwin/universal -skip-notarize -o build.noindex
 
 The DMG and app are created in `build.noindex/darwin-universal/`.
 
-For local Douyin direct-message access in a browser, start the app with `MYDOUYIN_DM_PORT=8766` and open the private link printed in the log. The page listens only on `127.0.0.2` and requires the desktop app to keep running.
+For local Douyin direct-message access in a browser, start the app with `MYDOUYIN_DM_PORT=8766` and open the private link printed in the log. The page listens only on `127.0.0.3` and requires the desktop app to keep running.
 
 ## Local data
 

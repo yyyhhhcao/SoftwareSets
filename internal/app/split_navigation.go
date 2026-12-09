@@ -49,22 +49,20 @@ func (a *app) sideAlignedHeader(c *ui.Context, width, height float32, windowBar,
 }
 
 // The side pane's section is independent of the main mode and its navigation.
-func (a *app) sideNavigation(c *ui.Context) {
+func (a *app) sideNavigation(c *ui.Context, height float32, picking bool) {
 	p := &a.split.picker
-	if p.mode != a.split.side {
-		p.gen++
-		p.mode, p.query, p.searched, p.results, p.searching, p.searchErr = a.split.side, "", "", nil, false, ""
-		p.section = ""
+
+	rows := 3
+	if a.split.side == modeHongguo {
+		rows = 4
 	}
-	ui.Column(c.Key("split-side-nav")).Width(56).Padding(12, 8).Gap(8).AlignItems(ui.Center).Children(func() {
+	// Share the main dock's capsule, hover expansion and button styling.
+	// Its position and visibility belong to this pane, not the main player.
+	dock, look := a.dockFrameWithAutoHide(c, "split-side-nav", height, rows, 1, false)
+	dock.Children(func() {
 		item := func(key, label string, icon *ui.SVG) {
-			b := ui.ButtonBase(c.Key("side-nav-"+key)).Size(40, 40).Radius(12).Center().Label(tl("副栏导航 · " + tl(label))).Tooltip(tl(label))
-			active := p.section == key && p.open
-			if active {
-				b.Background(pal.press)
-			}
-			b.Children(func() { ui.Icon(c, icon).Size(20, 20).TextColor(onOff(active, pal.accent, pal.muted)) })
-			if b.Clicked() {
+			active := p.section == key && picking
+			if dockRow(c, "side-nav-"+key, icon, label, active, pal.strong, look, "", "副栏导航 · "+tl(label)) {
 				p.section = key
 				p.query = ""
 				p.searched = ""
@@ -72,8 +70,9 @@ func (a *app) sideNavigation(c *ui.Context) {
 				p.open = true
 			}
 		}
-		item("", "发现", iconCompass)
 		item("历史", "历史", iconHistory)
+		ui.Box(c.Key("side-nav-divider")).Height(1).Margin(2, 10).Background(pal.hairline)
+		item("", "发现", iconCompass)
 		switch a.split.side {
 		case modeHongguo:
 			item("真人剧", "真人剧", iconPlay)

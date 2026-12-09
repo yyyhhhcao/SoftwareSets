@@ -1118,13 +1118,17 @@ type dockLook struct {
 // dockFrame starts a mode's left dock of rows entries and divs dividers,
 // centred down a window winH high, and tells its entries how to look.
 func (a *app) dockFrame(c *ui.Context, key string, winH float32, rows, divs int) (ui.Element, dockLook) {
+	return a.dockFrameWithAutoHide(c, key, winH, rows, divs, a.dockAway())
+}
+
+func (a *app) dockFrameWithAutoHide(c *ui.Context, key string, winH float32, rows, divs int, autoHide bool) (ui.Element, dockLook) {
 	look := dockLook{stacked: a.dockLabels}
 	estH := 16 + float32(rows)*(onOff(look.stacked, dockStackedH, dockRowH)+5) + float32(divs)*9
 	dock := ui.Column(c.Key(key)).Absolute().Left(dockLeft).Top(max(66, (winH-estH)/2)).
 		Padding(8, 7).Gap(5).Radius(22).Clip().AlignItems(ui.Stretch).
 		Background(pal.dockTint).Border(1, pal.dockBorder).
 		InsetShadow(0, 1, 0, 0, pal.dockInset).Shadow(0, 16, 38, -8, pal.dockShadow).ZIndex(35)
-	if a.dockAway() {
+	if autoHide {
 		// Away, it waits past the window's left edge: the pointer at that edge
 		// brings it out over the page, until it leaves the dock.
 		edge := ui.Box(c.Key(key + "-edge")).Absolute().Left(0).Top(topBarHeight).Bottom(0).ZIndex(34)
@@ -1144,8 +1148,12 @@ func (a *app) dockFrame(c *ui.Context, key string, winH float32, rows, divs int)
 
 // dockRow draws one entry of a mode's left dock and reports whether it was
 // clicked. A dot, when named, marks something new behind the entry.
-func dockRow(c *ui.Context, key string, icon *ui.SVG, label string, on bool, activeText ui.Color, look dockLook, dot string) bool {
-	b := ui.ButtonBase(c.Key(key)).Radius(14).AlignItems(ui.Center).FocusRing(false).Label(tl(label))
+func dockRow(c *ui.Context, key string, icon *ui.SVG, label string, on bool, activeText ui.Color, look dockLook, dot string, accessibleLabel ...string) bool {
+	name := label
+	if len(accessibleLabel) > 0 {
+		name = accessibleLabel[0]
+	}
+	b := ui.ButtonBase(c.Key(key)).Radius(14).AlignItems(ui.Center).FocusRing(false).Label(tl(name))
 	if look.stacked {
 		b.Column().Height(dockStackedH).Gap(3).Justify(ui.Center)
 	} else {
