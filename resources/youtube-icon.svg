@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" width="1024" height="1024">
+  <defs>
+    <clipPath id="sqClip">
+      <rect x="64" y="64" width="896" height="896" rx="206" />
+    </clipPath>
+
+    <!-- Cool porcelain silver-white backdrop matching MyHongguo & MyDouyin -->
+    <linearGradient id="bgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#D7E0EC" />
+      <stop offset="44%" stop-color="#ECEFF6" />
+      <stop offset="100%" stop-color="#DCE4F0" />
+    </linearGradient>
+
+    <linearGradient id="sqRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- Pure elevated white YouTube cushion surface -->
+    <linearGradient id="cushionFill" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="78%" stop-color="#FCFDFE" />
+      <stop offset="100%" stop-color="#F5F8FC" />
+    </linearGradient>
+
+    <!-- Hongguo coral-red gradient play mark -->
+    <linearGradient id="playGrad" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#FF6B4A" />
+      <stop offset="52%" stop-color="#FA383C" />
+      <stop offset="100%" stop-color="#EB2238" />
+    </linearGradient>
+
+    <filter id="cushionShadow" x="-18%" y="-18%" width="136%" height="146%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#0F172A" flood-opacity="0.16" />
+      <feDropShadow dx="0" dy="3" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+
+    <filter id="playShadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#E11D48" flood-opacity="0.30" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#sqClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bgGrad)" />
+
+    <!-- Authentic organic YouTube rounded cushion in sculptural white -->
+    <g filter="url(#cushionShadow)">
+      <path
+        d="M 838.0 353.0 C 830.1 323.5 806.9 300.3 777.4 292.4 C 724.0 278.0 512.0 278.0 512.0 278.0 C 512.0 278.0 300.0 278.0 246.6 292.4 C 217.1 300.3 193.9 323.5 186.0 353.0 C 171.6 406.4 171.6 512.0 171.6 512.0 C 171.6 512.0 171.6 617.6 186.0 671.0 C 193.9 700.5 217.1 723.7 246.6 731.6 C 300.0 746.0 512.0 746.0 512.0 746.0 C 512.0 746.0 724.0 746.0 777.4 731.6 C 806.9 723.7 830.1 700.5 838.0 671.0 C 852.4 617.6 852.4 512.0 852.4 512.0 C 852.4 512.0 852.4 406.4 838.0 353.0 Z"
+        fill="url(#cushionFill)"
+        stroke="#FFFFFF"
+        stroke-width="3"
+      />
+    </g>
+
+    <!-- Softly rounded coral-red play triangle matching MyHongguo's center mark -->
+    <g filter="url(#playShadow)">
+      <path
+        d="M 442.0 421.5 C 442.0 406.0 458.6 396.5 472.0 404.4 L 621.8 494.9 C 634.7 502.7 634.7 521.3 621.8 529.1 L 472.0 619.6 C 458.6 627.5 442.0 618.0 442.0 602.5 Z"
+        fill="url(#playGrad)"
+      />
+    </g>
+  </g>
+
+  <rect x="66.5" y="66.5" width="891" height="891" rx="203.5" fill="none" stroke="url(#sqRim)" stroke-width="5" />
+</svg>

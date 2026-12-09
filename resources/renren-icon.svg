@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" width="1024" height="1024">
+  <defs>
+    <clipPath id="sqClip">
+      <rect x="64" y="64" width="896" height="896" rx="206" />
+    </clipPath>
+    <clipPath id="screenClip">
+      <path d="M 512.0 260.0 C 628.9 260.0 697.3 261.4 720.0 269.0 C 793.1 274.9 834.0 312.9 838.0 386.0 C 846.0 433.9 846.0 431.4 846.0 512.0 C 846.0 592.6 846.0 590.1 838.0 638.0 C 834.0 711.1 793.1 749.1 720.0 755.0 C 697.3 762.6 628.9 764.0 512.0 764.0 C 395.1 764.0 326.7 762.6 304.0 755.0 C 230.9 749.1 190.0 711.1 186.0 638.0 C 178.0 590.1 178.0 592.6 178.0 512.0 C 178.0 431.4 178.0 433.9 186.0 386.0 C 190.0 312.9 230.9 274.9 304.0 269.0 C 326.7 261.4 395.1 260.0 512.0 260.0 Z" />
+    </clipPath>
+
+    <linearGradient id="bgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#D7E0EC" />
+      <stop offset="36%" stop-color="#F2F5FA" />
+      <stop offset="100%" stop-color="#DCE4F0" />
+    </linearGradient>
+
+    <linearGradient id="sqRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- Obsidian widescreen cinema chassis matching MyDouyin & MyTikTok -->
+    <radialGradient id="screenBody" cx="0.36" cy="0.22" r="0.86">
+      <stop offset="0%" stop-color="#253352" />
+      <stop offset="56%" stop-color="#121829" />
+      <stop offset="100%" stop-color="#06080E" />
+    </radialGradient>
+
+    <!-- Ambient electric-cobalt cinema projection bounce -->
+    <radialGradient id="blueBounce" cx="0.5" cy="0.52" r="0.56">
+      <stop offset="0%" stop-color="#0A84FF" stop-opacity="0.34" />
+      <stop offset="52%" stop-color="#0A84FF" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#06080E" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="screenRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#93C5FD" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#64748B" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="whiteMark" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCEEFF" />
+    </linearGradient>
+
+    <linearGradient id="neonCobalt" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="45%" stop-color="#22A6FF" />
+      <stop offset="100%" stop-color="#0066F5" />
+    </linearGradient>
+
+    <filter id="screenDrop" filterUnits="userSpaceOnUse" x="64" y="64" width="896" height="896">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0F172A" flood-opacity="0.28" />
+    </filter>
+    <filter id="blueGlow" filterUnits="userSpaceOnUse" x="178" y="260" width="668" height="504">
+      <feGaussianBlur stdDeviation="20" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#sqClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bgGrad)" />
+
+    <!-- Sculpted Obsidian Widescreen Theater Frame -->
+    <g filter="url(#screenDrop)">
+      <path d="M 512.0 260.0 C 628.9 260.0 697.3 261.4 720.0 269.0 C 793.1 274.9 834.0 312.9 838.0 386.0 C 846.0 433.9 846.0 431.4 846.0 512.0 C 846.0 592.6 846.0 590.1 838.0 638.0 C 834.0 711.1 793.1 749.1 720.0 755.0 C 697.3 762.6 628.9 764.0 512.0 764.0 C 395.1 764.0 326.7 762.6 304.0 755.0 C 230.9 749.1 190.0 711.1 186.0 638.0 C 178.0 590.1 178.0 592.6 178.0 512.0 C 178.0 431.4 178.0 433.9 186.0 386.0 C 190.0 312.9 230.9 274.9 304.0 269.0 C 326.7 261.4 395.1 260.0 512.0 260.0 Z" fill="url(#screenBody)" />
+
+      <g clip-path="url(#screenClip)">
+        <rect x="178" y="260" width="668" height="504" fill="url(#blueBounce)" />
+
+        <!-- Subtle curved architectural cinema grid matching MyDouyin & MyTikTok -->
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2">
+          <path d="M 366 258 Q 344 512 366 766" />
+          <line x1="512" y1="258" x2="512" y2="766" />
+          <path d="M 658 258 Q 680 512 658 766" />
+          <path d="M 176 426 Q 512 408 848 426" />
+          <path d="M 176 598 Q 512 616 848 598" />
+        </g>
+
+        <!-- Glowing electric-blue cinema slash & play lens aura -->
+        <g filter="url(#blueGlow)" opacity="0.82">
+          <line x1="556" y1="322" x2="468" y2="702" stroke="#0A84FF" stroke-width="32" stroke-linecap="round" />
+          <circle cx="512" cy="512" r="80" fill="#0A84FF" />
+        </g>
+
+        <!-- Crisp luminous white R/R flanking the electric-cobalt diagonal -->
+        <path d="M 274.3 344.0 L 365.4 344.0 C 407.1 344.0 440.9 377.8 440.9 419.5 C 440.9 447.7 425.6 472.2 403.2 484.8 C 397.7 487.8 396.7 491.9 399.8 498.0 L 447.4 592.5 C 452.1 602.1 445.3 609.2 434.5 609.2 L 398.1 609.2 C 390.6 609.2 384.8 604.8 381.4 597.6 L 336.9 501.8 C 334.5 497.0 331.1 495.0 325.7 495.0 L 316.5 495.0 L 316.5 592.9 C 316.5 601.9 309.2 609.2 300.2 609.2 L 274.3 609.2 C 265.3 609.2 258.0 601.9 258.0 592.9 L 258.0 360.3 C 258.0 351.3 265.3 344.0 274.3 344.0 Z M 323.3 387.5 L 353.2 387.5 C 370.9 387.5 385.2 401.8 385.2 419.5 C 385.2 437.2 370.9 451.4 353.2 451.4 L 323.3 451.4 C 318.9 451.4 316.5 449.1 316.5 444.6 L 316.5 394.3 C 316.5 389.9 318.9 387.5 323.3 387.5 Z" fill="url(#whiteMark)" fill-rule="evenodd" />
+        <path d="M 582.3 412.0 L 673.4 412.0 C 715.1 412.0 748.9 445.8 748.9 487.5 C 748.9 515.7 733.6 540.2 711.2 552.8 C 705.7 555.8 704.7 559.9 707.8 566.0 L 755.4 660.5 C 760.1 670.1 753.3 677.2 742.5 677.2 L 706.1 677.2 C 698.6 677.2 692.8 672.8 689.4 665.6 L 644.9 569.8 C 642.5 565.0 639.1 563.0 633.7 563.0 L 624.5 563.0 L 624.5 660.9 C 624.5 669.9 617.2 677.2 608.2 677.2 L 582.3 677.2 C 573.3 677.2 566.0 669.9 566.0 660.9 L 566.0 428.3 C 566.0 419.3 573.3 412.0 582.3 412.0 Z M 631.3 455.5 L 661.2 455.5 C 678.9 455.5 693.2 469.8 693.2 487.5 C 693.2 505.2 678.9 519.4 661.2 519.4 L 631.3 519.4 C 626.9 519.4 624.5 517.1 624.5 512.6 L 624.5 462.3 C 624.5 457.9 626.9 455.5 631.3 455.5 Z" fill="url(#whiteMark)" fill-rule="evenodd" />
+
+        <!-- Sharp luminous cobalt slash + recessed moat + central play lens -->
+        <line x1="554" y1="326" x2="470" y2="698" stroke="url(#neonCobalt)" stroke-width="22" stroke-linecap="round" />
+        <circle cx="512" cy="512" r="90" fill="#0C1324" fill-opacity="0.96" />
+        <circle cx="512" cy="512" r="78" fill="url(#neonCobalt)" stroke="#BAE6FD" stroke-opacity="0.60" stroke-width="3" />
+        <path d="M 482.2 485.3 Q 482.2 469.0 496.4 477.2 L 542.5 503.8 Q 556.7 512.0 542.5 520.2 L 496.4 546.8 Q 482.2 555.0 482.2 538.7 Z" fill="#FFFFFF" />
+      </g>
+
+      <path d="M 512.0 260.0 C 628.9 260.0 697.3 261.4 720.0 269.0 C 793.1 274.9 834.0 312.9 838.0 386.0 C 846.0 433.9 846.0 431.4 846.0 512.0 C 846.0 592.6 846.0 590.1 838.0 638.0 C 834.0 711.1 793.1 749.1 720.0 755.0 C 697.3 762.6 628.9 764.0 512.0 764.0 C 395.1 764.0 326.7 762.6 304.0 755.0 C 230.9 749.1 190.0 711.1 186.0 638.0 C 178.0 590.1 178.0 592.6 178.0 512.0 C 178.0 431.4 178.0 433.9 186.0 386.0 C 190.0 312.9 230.9 274.9 304.0 269.0 C 326.7 261.4 395.1 260.0 512.0 260.0 Z" fill="none" stroke="url(#screenRim)" stroke-width="3.5" />
+    </g>
+  </g>
+
+  <rect x="66.5" y="66.5" width="891" height="891" rx="203.5" fill="none" stroke="url(#sqRim)" stroke-width="5" />
+</svg>

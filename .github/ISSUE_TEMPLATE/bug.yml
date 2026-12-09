@@ -1,0 +1,111 @@
+name: 问题反馈
+description: 播放失败、闪退、功能不对。一个 issue 只报一个问题。
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你来反馈！为了能一次定位到问题，下面带 * 的都要填。
+        同时遇到好几个问题，请分开提，一个 issue 一件事。
+
+        > ⚠️ 别运行评论里陌生人贴的 PowerShell（`iex`、`irm`）或 `curl … | sh` 命令。维护者从不让你粘贴运行远程脚本。
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我搜过已有的 issue（包括已关闭的），没有重复。是旧 issue 修完又出现的，我在原 issue 下回复，不另开新的。
+          required: true
+        - label: 这个 issue 只写一个问题。
+          required: true
+        - label: 我已经升级到最新版，问题还在。
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 「设置 → 更新」页最上面那一行，比如 0.2.68。
+      placeholder: 0.2.68
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 系统
+      options:
+        - Windows 10 / 11
+        - macOS（Apple Silicon）
+        - macOS（Intel）
+        - Linux
+        - Android TV
+    validations:
+      required: true
+  - type: input
+    id: os-detail
+    attributes:
+      label: 系统版本和硬件
+      description: 播放、画面类问题请写显卡型号；电视请写品牌型号和 Android 版本。
+      placeholder: Windows 11 24H2，NVIDIA RTX 3060
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 出问题的模式
+      options:
+        - 抖音（MyDouyin）
+        - 红果短剧（MyHongguo）
+        - TikTok（MyTikTok）
+        - 哔哩哔哩（MyBili）
+        - YouTube（MyYouTube）
+        - 人人视频（MyRenren）
+        - 影视（MyTV / TVBox）
+        - 番茄小说（MyFanqie）
+        - 不分模式（窗口、设置、更新、快捷键等）
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开应用开始，一步一步写。别人照着做能不能复现，决定了这个问题能不能修。
+      placeholder: |
+        1. 切到红果短剧，打开任意一部剧
+        2. 双击进入全屏
+        3. 按 ↓ 切到下一集
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际发生了什么
+      description: 报错原文直接复制过来，不要截图里的字。截图和录屏可以拖进来。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望的结果
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 出现频率
+      options:
+        - 每次都出现
+        - 时有时无
+        - 只出现过一次
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断信息
+      description: 出问题后打开「设置 → 更新」，点「诊断信息」一行的「复制」，粘贴到这里。里面有版本、系统、显卡、最近的日志和闪退记录。用户文件夹名和链接里的登录参数已经去掉，但日志里可能有看过的视频标题和账号昵称，介意的话贴之前删掉。0.2.74 之前的版本没有这个按钮，可以不填。
+      render: text
+  - type: textarea
+    id: analysis
+    attributes:
+      label: 源码分析（选填）
+      description: |
+        如果你用 AI Agent 分析过本仓库源码，请先安装 pstack（`npx skills add backnotprop/pstack`）并加载 poteto-mode，再贴出结论。
+        结论要写到 file:line，并说明依据。只有猜测、没有对照代码的分析请不要贴。

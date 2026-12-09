@@ -1,0 +1,48 @@
+name: 功能建议
+description: 想加的功能或想改的交互。一个 issue 只提一个建议。
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你的建议！好几个想法请分开提，一个 issue 一件事，这样做完一个就能关一个。
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我搜过已有的 issue（包括已关闭的），没有人提过同样的建议。
+          required: true
+        - label: 这个 issue 只写一个建议。
+          required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 涉及的模式
+      options:
+        - 抖音（MyDouyin）
+        - 红果短剧（MyHongguo）
+        - TikTok（MyTikTok）
+        - 哔哩哔哩（MyBili）
+        - YouTube（MyYouTube）
+        - 人人视频（MyRenren）
+        - 影视（MyTV / TVBox）
+        - 番茄小说（MyFanqie）
+        - 不分模式（窗口、设置、更新、快捷键等）
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 什么场景下需要它
+      description: 你在做什么、现在哪里不方便。
+      placeholder: 刷红果时每切一集右边选集栏都会弹出来，挡住画面。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望它怎么工作
+      description: 点哪里、按什么键、出现什么结果。有参考的 App 或网页可以截图对比。
+    validations:
+      required: true

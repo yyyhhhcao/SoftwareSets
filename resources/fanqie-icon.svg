@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" width="1024" height="1024">
+  <defs>
+    <clipPath id="sqClip">
+      <rect x="64" y="64" width="896" height="896" rx="206" />
+    </clipPath>
+    <linearGradient id="bgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#D7E0EC" />
+      <stop offset="36%" stop-color="#F2F5FA" />
+      <stop offset="100%" stop-color="#DCE4F0" />
+    </linearGradient>
+    <linearGradient id="sqRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+    </linearGradient>
+    <radialGradient id="tomatoBody" cx="0.36" cy="0.24" r="0.82">
+      <stop offset="0%" stop-color="#FF833D" />
+      <stop offset="52%" stop-color="#FA541C" />
+      <stop offset="100%" stop-color="#D93212" />
+    </radialGradient>
+    <linearGradient id="leafLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4B5568" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="leafRight" x1="0.2" y1="1" x2="0.9" y2="0">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="pageGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FFF2E8" />
+    </linearGradient>
+    <filter id="bodyDrop" filterUnits="userSpaceOnUse" x="64" y="64" width="896" height="896">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#7C2D12" flood-opacity="0.24" />
+    </filter>
+    <filter id="bookDrop" filterUnits="userSpaceOnUse" x="200" y="340" width="624" height="440">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#7C2D12" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <g clip-path="url(#sqClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bgGrad)" />
+    <!-- Minimalist twin leaves echoing Hongguo icon family -->
+    <path d="M510 340 C486 270 432 232 368 232 C384 282 436 322 504 344 Z" fill="url(#leafLeft)" />
+    <path d="M506 344 C518 262 586 206 672 204 C658 278 594 334 514 348 Z" fill="url(#leafRight)" />
+    <!-- Tomato rounded body -->
+    <path d="M512 330 C676 330 784 428 784 574 C784 720 672 820 512 820 C352 820 240 720 240 574 C240 428 348 330 512 330 Z" fill="url(#tomatoBody)" filter="url(#bodyDrop)" />
+    <!-- Subtle specular highlight -->
+    <ellipse cx="424" cy="436" rx="112" ry="52" transform="rotate(-18 424 436)" fill="#FFFFFF" fill-opacity="0.20" />
+    <!-- Open book glyph -->
+    <g filter="url(#bookDrop)">
+      <path d="M350 478 C402 458 462 464 498 492 L498 686 C460 660 402 652 350 672 C341 675 334 669 334 660 L334 494 C334 486 340 481 350 478 Z" fill="url(#pageGrad)" />
+      <path d="M674 478 C622 458 562 464 526 492 L526 686 C564 660 622 652 674 672 C683 675 690 669 690 660 L690 494 C690 486 684 481 674 478 Z" fill="url(#pageGrad)" />
+    </g>
+    <rect x="64" y="64" width="896" height="896" rx="206" fill="none" stroke="url(#sqRim)" stroke-width="14" />
+  </g>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896" width="1024" height="1024">
+  <defs>
+    <clipPath id="sqClip">
+      <rect x="64" y="64" width="896" height="896" rx="206" />
+    </clipPath>
+    <clipPath id="screenClip">
+      <path d="M 512.0 260.0 C 628.9 260.0 697.3 261.4 720.0 269.0 C 793.1 274.9 834.0 312.9 838.0 386.0 C 846.0 433.9 846.0 431.4 846.0 512.0 C 846.0 592.6 846.0 590.1 838.0 638.0 C 834.0 711.1 793.1 749.1 720.0 755.0 C 697.3 762.6 628.9 764.0 512.0 764.0 C 395.1 764.0 326.7 762.6 304.0 755.0 C 230.9 749.1 190.0 711.1 186.0 638.0 C 178.0 590.1 178.0 592.6 178.0 512.0 C 178.0 431.4 178.0 433.9 186.0 386.0 C 190.0 312.9 230.9 274.9 304.0 269.0 C 326.7 261.4 395.1 260.0 512.0 260.0 Z" />
+    </clipPath>
+
+    <linearGradient id="bgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#D7E0EC" />
+      <stop offset="36%" stop-color="#F2F5FA" />
+      <stop offset="100%" stop-color="#DCE4F0" />
+    </linearGradient>
+
+    <linearGradient id="sqRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+    </linearGradient>
+
+    <radialGradient id="screenBody" cx="0.36" cy="0.22" r="0.86">
+      <stop offset="0%" stop-color="#2B2154" />
+      <stop offset="56%" stop-color="#131428" />
+      <stop offset="100%" stop-color="#06080E" />
+    </radialGradient>
+
+    <radialGradient id="violetBounce" cx="0.5" cy="0.56" r="0.58">
+      <stop offset="0%" stop-color="#7C5CFF" stop-opacity="0.44" />
+      <stop offset="54%" stop-color="#7C5CFF" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#06080E" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="screenRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.36" />
+      <stop offset="55%" stop-color="#C4B5FD" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#64748B" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="whiteMark" gradientUnits="userSpaceOnUse" x1="512" y1="360" x2="512" y2="600">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E4DDFF" />
+    </linearGradient>
+
+    <linearGradient id="violetBeam" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#A78BFA" />
+      <stop offset="50%" stop-color="#7C5CFF" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+
+    <filter id="screenDrop" filterUnits="userSpaceOnUse" x="64" y="64" width="896" height="896">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0F172A" flood-opacity="0.28" />
+    </filter>
+    <filter id="violetGlow" filterUnits="userSpaceOnUse" x="178" y="260" width="668" height="504">
+      <feGaussianBlur stdDeviation="24" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#sqClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bgGrad)" />
+
+    <!-- Sculpted Obsidian Widescreen TV Chassis -->
+    <g filter="url(#screenDrop)">
+      <path d="M 512.0 260.0 C 628.9 260.0 697.3 261.4 720.0 269.0 C 793.1 274.9 834.0 312.9 838.0 386.0 C 846.0 433.9 846.0 431.4 846.0 512.0 C 846.0 592.6 846.0 590.1 838.0 638.0 C 834.0 711.1 793.1 749.1 720.0 755.0 C 697.3 762.6 628.9 764.0 512.0 764.0 C 395.1 764.0 326.7 762.6 304.0 755.0 C 230.9 749.1 190.0 711.1 186.0 638.0 C 178.0 590.1 178.0 592.6 178.0 512.0 C 178.0 431.4 178.0 433.9 186.0 386.0 C 190.0 312.9 230.9 274.9 304.0 269.0 C 326.7 261.4 395.1 260.0 512.0 260.0 Z" fill="url(#screenBody)" />
+
+      <g clip-path="url(#screenClip)">
+        <rect x="178" y="260" width="668" height="504" fill="url(#violetBounce)" />
+
+        <!-- Subtle curved architectural cinema grid matching MyDouyin & MyRenren -->
+        <g fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2">
+          <path d="M 366 258 Q 344 512 366 766" />
+          <line x1="512" y1="258" x2="512" y2="766" />
+          <path d="M 658 258 Q 680 512 658 766" />
+          <path d="M 176 426 Q 512 408 848 426" />
+          <path d="M 176 598 Q 512 616 848 598" />
+        </g>
+
+        <!-- Ambient violet glow behind TV & light bar -->
+        <g filter="url(#violetGlow)" opacity="0.88">
+          <ellipse cx="512" cy="510" rx="190" ry="96" fill="#7C5CFF" opacity="0.45" />
+          <rect x="332" y="646" width="360" height="28" rx="14" fill="#8B5CF6" />
+        </g>
+
+        <!-- Crisp luminous white TV monogram -->
+        <g fill="none" stroke="url(#whiteMark)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="302" y1="388" x2="476" y2="388" />
+          <line x1="389" y1="388" x2="389" y2="582" />
+          <path d="M 544 388 L 626 582 L 708 388" />
+        </g>
+
+        <!-- Neon cinema-violet light bar -->
+        <rect x="352" y="650" width="320" height="22" rx="11" fill="url(#violetBeam)" />
+      </g>
+
+      <path d="M 512.0 260.0 C 628.9 260.0 697.3 261.4 720.0 269.0 C 793.1 274.9 834.0 312.9 838.0 386.0 C 846.0 433.9 846.0 431.4 846.0 512.0 C 846.0 592.6 846.0 590.1 838.0 638.0 C 834.0 711.1 793.1 749.1 720.0 755.0 C 697.3 762.6 628.9 764.0 512.0 764.0 C 395.1 764.0 326.7 762.6 304.0 755.0 C 230.9 749.1 190.0 711.1 186.0 638.0 C 178.0 590.1 178.0 592.6 178.0 512.0 C 178.0 431.4 178.0 433.9 186.0 386.0 C 190.0 312.9 230.9 274.9 304.0 269.0 C 326.7 261.4 395.1 260.0 512.0 260.0 Z" fill="none" stroke="url(#screenRim)" stroke-width="3.5" />
+    </g>
+  </g>
+
+  <rect x="66.5" y="66.5" width="891" height="891" rx="203.5" fill="none" stroke="url(#sqRim)" stroke-width="5" />
+</svg>

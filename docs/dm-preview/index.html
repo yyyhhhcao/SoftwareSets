@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyDouyin 私信 / 通知改造预览</title>
+<style>
+  :root{
+    --accent:#fe2c55; --accent-ink:#fff;
+    --bg:#f4f4f6; --canvas:#e9e9ee; --raised:#fff; --text:#16161a; --muted:#71717a;
+    --faint:#a1a1aa; --hover:#f1f1f4; --press:#2a2a30; --line:#e4e4e8;
+    --bubble-peer:#ececf0; --shadow:0 24px 80px rgba(15,15,20,.18);
+  }
+  [data-theme="dark"]{
+    --bg:#0d0d10; --canvas:#08080a; --raised:#17171c; --text:#f4f4f5; --muted:#9d9da7;
+    --faint:#6b6b75; --hover:#212128; --press:#2c2c34; --line:#26262d;
+    --bubble-peer:#26262e; --shadow:0 24px 80px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(1200px 700px at 18% -10%,rgba(254,44,85,.18),transparent 60%),var(--bg);
+    color:var(--text); min-height:100%; padding:28px 26px 40px;
+  }
+  .wrap{max-width:1380px;margin:0 auto}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#25f4ee,#fe2c55 55%,#000);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 10px 30px rgba(254,44,85,.35)}
+  h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button,select{font:inherit;color:inherit}
+  .btn{border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn small{opacity:.65}
+  main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr);gap:22px;align-items:start}
+  @media(max-width:1040px){main{grid-template-columns:1fr}}
+  .stage{background:var(--canvas);border-radius:22px;padding:18px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;position:relative}
+  .chrome{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--faint);font-size:11.5px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .app{position:relative;min-height:560px;border-radius:16px;background:
+    radial-gradient(900px 500px at 70% 10%,rgba(254,44,85,.14),transparent 55%),
+    radial-gradient(700px 500px at 12% 90%,rgba(37,244,238,.10),transparent 55%),var(--bg);
+    border:1px solid var(--line);display:grid;grid-template-columns:1fr 380px;overflow:hidden}
+  @media(max-width:720px){.app{grid-template-columns:1fr}.panel{display:none}}
+  .feed{padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .feed h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.3px}
+  .orbit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .share-picker{display:none;gap:6px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--raised)}
+  .share-picker.on{display:flex}
+  .thumb{aspect-ratio:9/14;border-radius:12px;background:linear-gradient(160deg,#34343c,#111);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+  .thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.65))}
+  .thumb b{position:absolute;left:10px;bottom:9px;color:#fff;font-size:11.5px;font-weight:600;z-index:2;line-height:1.25}
+  .thumb .play{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;z-index:2}
+  .thumb .play:before{content:"";border-left:11px solid #111;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+  .panel{background:var(--raised);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .panel-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+  .panel-head h3{margin:0;font-size:14px;font-weight:700;flex:1}
+  .iconbtn{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+  .iconbtn:hover{background:var(--hover);color:var(--text)}
+  .tabs{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line)}
+  .tab{flex:1;border:0;background:transparent;color:var(--muted);font-size:12.5px;padding:7px 8px;border-radius:8px;cursor:pointer}
+  .tab.on{background:var(--hover);color:var(--text);font-weight:600}
+  .badge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;margin-left:5px}
+  .body{flex:1;min-height:0;display:flex;flex-direction:column}
+  .scroll{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
+  .chat-row{display:flex;gap:10px;padding:11px 14px;cursor:pointer;align-items:center;border:0;background:transparent;width:100%;text-align:left;color:inherit}
+  .chat-row:hover{background:var(--hover)}
+  .chat-row.on{background:var(--hover)}
+  .av{width:40px;height:40px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;background:linear-gradient(135deg,#5b8def,#8b5cf6)}
+  .av.pink{background:linear-gradient(135deg,#fe2c55,#ff7a45)}
+  .av.green{background:linear-gradient(135deg,#0ea5a4,#22c55e)}
+  .chat-row .meta{flex:1;min-width:0}
+  .chat-row .line1{display:flex;align-items:center;gap:8px}
+  .chat-row .name{font-size:13.5px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-row time{font-size:11px;color:var(--faint);flex:0 0 auto}
+  .chat-row .last{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .chat-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .chat-head .name{font-size:14px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msgs{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+  .tip{font-size:11px;color:var(--faint);text-align:center;padding:4px 12px}
+  .msg{display:flex;gap:8px;align-items:flex-end}
+  .msg.mine{justify-content:flex-end}
+  .bubble{max-width:250px;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;background:var(--bubble-peer);word-break:break-word}
+  .msg.mine .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+  .msg.peer .bubble{border-bottom-left-radius:5px}
+  .bubble time{display:block;font-size:10px;opacity:.55;margin-top:4px}
+  .bubble img{max-width:100%;border-radius:8px;display:block}
+  .composer{border-top:1px solid var(--line);padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px}
+  .compose-row{display:flex;gap:5px;align-items:center;background:var(--hover);border-radius:10px;padding:4px 6px}
+  .compose-row input[type=text]{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;outline:none;padding:6px 4px}
+  .compose-row input::placeholder{color:var(--faint)}
+  .send{border:0;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:600;padding:7px 11px;cursor:pointer}
+  .send:disabled{background:var(--hover);color:var(--faint);cursor:default}
+  .attach{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:16px}
+  .attach:hover{background:var(--bg);color:var(--text)}
+  .err{font-size:11px;color:#e5484d}
+  .foot{font-size:11px;color:var(--faint);padding:8px 14px 12px;border-top:1px solid var(--line);display:flex;gap:6px;align-items:center}
+  .foot .ok{width:6px;height:6px;border-radius:50%;background:#22c55e}
+  .note{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;width:100%}
+  .note:hover{background:var(--hover)}
+  .note .txt{font-size:13px;line-height:1.4;margin-top:2px;border-radius:6px;padding:1px 2px;display:inline}
+  .note:hover .txt{text-decoration:underline;text-underline-offset:3px}
+  .note .action{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .note .row{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:11px;color:var(--faint)}
+  .view{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);background:var(--raised)}
+  .note:hover .view{border-color:var(--accent);color:var(--accent)}
+  .card{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 30px rgba(15,15,20,.06)}
+  .card + .card{margin-top:14px}
+  .card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .card h2 .pill{font-size:10.5px;font-weight:600;background:rgba(254,44,85,.12);color:var(--accent);padding:2px 7px;border-radius:999px}
+  .card p{font-size:12.8px;line-height:1.7;color:var(--muted);margin:0 0 8px}
+  .card ul{margin:6px 0 0;padding-left:18px;font-size:12.8px;line-height:1.8;color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--hover);padding:1px 5px;border-radius:5px;color:var(--text)}
+  .flow{display:grid;gap:8px;margin-top:10px}
+  .step{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .num{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:700;margin-top:1px}
+  .video-page{position:absolute;inset:0;background:var(--bg);z-index:9;display:none;flex-direction:column}
+  .video-page.on{display:flex}
+  .video-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--raised)}
+  .video-top b{font-size:13px;flex:1}
+  .video-stage{flex:1;display:grid;place-items:center;background:#050506;position:relative;overflow:hidden}
+  .video-stage .frame{width:min(300px,64%);aspect-ratio:9/16;border-radius:18px;background:linear-gradient(160deg,#27272e,#0b0b0e);position:relative;border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;color:#fff}
+  .video-stage .frame b{position:absolute;left:16px;bottom:16px;font-size:13px;z-index:2}
+  .video-stage .frame:after{content:"";position:absolute;inset:0;border-radius:18px;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6))}
+  .video-stage .bigplay{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;z-index:3}
+  .video-stage .bigplay:before{content:"";border-left:18px solid #111;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+  .video-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--raised);border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:rgba(20,20,24,.92);color:#fff;border-radius:12px;padding:10px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:.22s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .kbd{font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+</style>
+</head>
+<body data-theme="dark">
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">抖</div>
+      <div>
+        <h1>MyDouyin · 私信对话与通知直达</h1>
+        <div class="sub">本地交互预览 · 使用示例数据，不连接抖音账号 · 对应 <code>internal/dy/im_send.go</code>、<code>internal/app/dm_compose.go</code>、<code>internal/app/ui.go</code></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="theme">切换主题</button>
+      <button class="btn" id="readonly">查看改造前</button>
+      <button class="btn primary" id="demoImage">插入示例图片</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="chrome"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span style="margin-left:6px">MyDouyin · 本地预览</span><span style="margin-left:auto" class="kbd">⌘1 抖音</span></div>
+      <div class="app">
+        <div class="feed">
+          <h2>推荐 · 引力场</h2>
+          <div class="orbit">
+            <div class="thumb"><div class="play"></div><b>雨后的城市</b></div>
+            <div class="thumb"><div class="play"></div><b>猫在等谁</b></div>
+            <div class="thumb"><div class="play"></div><b>夜跑 10 km</b></div>
+            <div class="thumb"><div class="play"></div><b>小城早餐</b></div>
+            <div class="thumb"><div class="play"></div><b>海边的风</b></div>
+            <div class="thumb"><div class="play"></div><b>旧相机</b></div>
+          </div>
+          <button class="btn primary" id="shareDemo" style="align-self:flex-start">分享「猫在等谁」给朋友</button>
+          <div class="share-picker" id="sharePicker" aria-label="选择分享对象"></div>
+          <h2 style="margin-top:8px">改动点</h2>
+          <div class="card" style="padding:14px">
+            <p style="margin:0 0 6px">右侧面板可切换「私信 / 通知」，下方输入框可模拟发送文字与图片；通知卡片任意位置都能打开示例视频。</p>
+            <ul style="margin:0">
+              <li>私信从「只读」改为可发送：cmd 100 文本 + 图片消息</li>
+              <li>图片走抖音 IM 上传空间，接收方可解密原图</li>
+              <li>通知文字、卡片与「查看视频」都进入视频页</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h3 id="panelTitle">私信</h3>
+            <button class="iconbtn" title="刷新私信" id="refreshDemo">↻</button>
+            <button class="iconbtn" title="收起" id="collapse">✕</button>
+          </div>
+          <div class="tabs">
+            <button class="tab on" data-tab="dm">私信<span class="badge" id="dmBadge">2</span></button>
+            <button class="tab" data-tab="note">通知<span class="badge" id="noteBadge">3</span></button>
+          </div>
+          <div class="body" id="dmBody">
+            <div class="scroll" id="chatList"></div>
+            <div class="foot"><span class="ok"></span>演示数据仅在当前页面可见</div>
+          </div>
+          <div class="body" id="noteBody" style="display:none">
+            <div class="scroll" id="noteList"></div>
+            <div class="foot"><span class="ok"></span>点卡片任意位置打开视频</div>
+          </div>
+        </aside>
+
+        <div class="video-page" id="videoPage">
+          <div class="video-top">
+            <button class="iconbtn" id="videoBack" title="返回">←</button>
+            <b id="videoTitle">视频</b>
+            <span class="view">原生播放页</span>
+          </div>
+          <div class="video-stage">
+            <div class="frame"><div class="bigplay"></div><b id="videoCaption">来自通知的视频</b></div>
+          </div>
+          <div class="video-bar"><span>▶</span><span id="videoAuthor">@作者</span><span style="margin-left:auto">评论 · 收藏 · 分享</span></div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>这次改了什么 <span class="pill">4 处</span></h2>
+        <ul>
+          <li><b>私信可对话</b>：底部新增输入框、图片按钮与发送按钮，<code>Enter</code> 发送；可手动刷新。</li>
+          <li><b>图片消息</b>：桌面端可本地选图 / 粘贴 / 拖入，上传至抖音 IM 图片空间后发送。</li>
+          <li><b>视频分享</b>：桌面端可从视频「分享」面板选朋友或群聊；左侧按钮可体验模拟流程。</li>
+          <li><b>通知直达视频</b>：标题文案整块可点，卡片右下角保留「查看视频」，都进入原生播放页。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>发送链路</h2>
+        <div class="flow">
+          <div class="step"><span class="num">1</span><span>取会话的 <code>ticket</code>（没有就发 cmd 2005）</span></div>
+          <div class="step"><span class="num">2</span><span>图片先走 <code>im/upload/config/v2</code> → Apply → 上传 → Commit，拿 <code>uri / skey / md5</code></span></div>
+          <div class="step"><span class="num">3</span><span>组 <code>cmd 100</code> 请求，经签名页 <code>fetch</code> 发往 <code>imapi.douyin.com</code></span></div>
+          <div class="step"><span class="num">4</span><span>检查返回的 <code>check=2</code>，过期就换 ticket 重试一次</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>预览怎么用</h2>
+        <p style="margin-bottom:6px">点左侧会话进入聊天，输入后按 <span class="kbd">Enter</span> 或「发送」；点图片按钮选一张本地图，或点右上「插入示例图片」。左侧可模拟将视频分享给朋友。</p>
+        <p style="margin:0">点「通知」页任意一张卡片，会打开对应视频页。右上「查看改造前」可对比只读版本。</p>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  tab: "dm",
+  open: null,
+  readonly: false,
+  chats: [
+    {id:"c1", name:"小周", avatar:"周", color:"", time:"刚刚", msgs:[
+      {mine:true, text:"晚上那个视频你看了吗", time:"19:02"},
+      {text:"看了，猫也太淡定了", time:"19:03"},
+      {text:"我把链接发你", time:"19:03"},
+    ]},
+    {id:"c2", name:"羽毛球群", group:true, avatar:"羽", color:"green", time:"18:40", msgs:[
+      {tip:"群聊 · 5 人"},
+      {text:"周六下午两点，老地方", sender:"老王", time:"18:31"},
+      {mine:true, text:"收到，我带两筒球", time:"18:32"},
+      {text:"我先占个场", sender:"小周", time:"18:40"},
+    ]},
+    {id:"c3", name:"阿岚", avatar:"岚", color:"pink", time:"昨天", msgs:[
+      {text:"图我修好啦", time:"昨天 21:10"},
+      {text:"原图也发你一份", time:"昨天 21:10"},
+    ]},
+  ],
+  notes: [
+    {id:"n1", user:"小周", avatar:"周", color:"", action:"评论了你的作品", text:"这个镜头太稳了，用的什么机器？", video:"雨后路过街角，拍到了整个夏天", author:"@阿野", time:"2 分钟前"},
+    {id:"n2", user:"阿岚", avatar:"岚", color:"pink", action:"赞了你的作品", text:"海边那组照片", video:"海风把头发吹成一面旗", author:"@阿野", time:"1 小时前"},
+    {id:"n3", user:"老王", avatar:"王", color:"green", action:"关注了你", text:"", video:null, author:"", time:"昨天"},
+  ],
+};
+const $ = (s)=>document.querySelector(s);
+const el = (tag, cls, html)=>{const n=document.createElement(tag); if(cls)n.className=cls; if(html!=null)n.innerHTML=html; return n;};
+let toastTimer;
+function toast(msg){const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),1800);}
+
+function renderChats(){
+  const list = $("#chatList"); list.innerHTML="";
+  state.chats.forEach((ch)=>{
+    const b = el("button","chat-row"+(state.open===ch.id?" on":""));
+    b.innerHTML = `<div class="av ${ch.color}">${ch.avatar}</div>
+      <div class="meta"><div class="line1"><span class="name">${ch.name}</span><time>${ch.time}</time></div>
+      <div class="last">${lastText(ch)}</div></div>`;
+    b.onclick = ()=>{state.open=ch.id; renderChats(); renderChat();};
+    list.appendChild(b);
+  });
+}
+function lastText(ch){
+  const m = ch.msgs[ch.msgs.length-1];
+  if(!m) return "还没有消息";
+  if(m.tip) return m.tip;
+  return (m.sender? m.sender+"：" : "") + (m.text||"[图片]");
+}
+function renderChat(){
+  const body = $("#dmBody");
+  const ch = state.chats.find(c=>c.id===state.open);
+  if(!ch){ body.innerHTML = `<div class="scroll" id="chatList"></div><div class="foot"><span class="ok"></span>选择会话开始对话</div>`; renderChats(); return; }
+  body.innerHTML = "";
+  const head = el("div","chat-head");
+  head.innerHTML = `<button class="iconbtn" id="backList">←</button><div class="name">${ch.name}</div><span class="view">${state.readonly?"只读":"可发送"}</span>`;
+  body.appendChild(head);
+  head.querySelector("#backList").onclick = ()=>{state.open=null; renderChats(); renderChat();};
+  const scroll = el("div","scroll msgs");
+  ch.msgs.forEach(m=>{
+    if(m.tip){ scroll.appendChild(el("div","tip",m.tip)); return; }
+    const row = el("div","msg "+(m.mine?"mine":"peer"));
+    if(!m.mine && m.sender) {
+      const av = el("div","av",m.sender.slice(0,1));
+      av.style.width="28px"; av.style.height="28px"; av.style.fontSize="11px";
+      row.appendChild(av);
+    }
+    const bub = el("div","bubble");
+    if(m.img) bub.innerHTML = `<img src="${m.img}" alt="图片消息"><time>${m.time}</time>`;
+    else bub.innerHTML = `${escapeHTML(m.text)}<time>${m.time}</time>`;
+    if(m.share){ bub.style.cursor="pointer"; bub.title="查看分享的视频"; bub.onclick=()=>openVideo(m.share); }
+    row.appendChild(bub);
+    scroll.appendChild(row);
+  });
+  body.appendChild(scroll);
+  const compos = el("div","composer");
+  if(state.readonly){
+    compos.innerHTML = `<div class="foot" style="border:0;padding:0">只读，不会标为已读；回复请用抖音 App</div>`;
+  }else{
+    compos.innerHTML = `<div class="compose-row">
+      <input id="dmInput" type="text" placeholder="发消息…" maxlength="2000" autocomplete="off">
+      <button class="attach" id="pickImg" title="发送图片">▧</button>
+      <button class="send" id="sendBtn" disabled>发送</button></div>
+      <div class="err" id="dmErr" style="display:none"></div>`;
+  }
+  body.appendChild(compos);
+  body.appendChild(el("div","foot",`<span class="ok"></span>${state.readonly?"只读演示":"演示数据仅在当前页面可见"}`));
+  if(state.readonly) return;
+  const input = $("#dmInput"), send = $("#sendBtn"), err = $("#dmErr");
+  const sync = ()=>send.disabled = !input.value.trim();
+  input.addEventListener("input",sync);
+  input.addEventListener("keydown",(e)=>{if(e.key==="Enter" && !e.isComposing) doSend();});
+  send.onclick = doSend;
+  $("#pickImg").onclick = ()=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=()=>{const file=f.files[0]; if(file) addImage(file);};f.click();};
+  function doSend(){
+    const text = input.value.trim(); if(!text) return;
+    ch.msgs.push({mine:true,text,time:clock()});
+    ch.time="刚刚"; input.value=""; sync();
+    renderChats(); renderChat(); scrollBottom();
+  }
+  function addImage(file){
+    if(!file.type.startsWith("image/")){toast("请选择图片文件");return;}
+    const url = URL.createObjectURL(file);
+    ch.msgs.push({mine:true,img:url,time:clock()});
+    ch.time="刚刚"; renderChats(); renderChat(); scrollBottom(); toast("图片消息已发出（预览）");
+  }
+  window.__addDemoImage = ()=>{
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="280"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fe2c55"/><stop offset="1" stop-color="#5b8def"/></linearGradient></defs><rect width="360" height="280" fill="url(#g)"/><text x="26" y="150" font-family="sans-serif" font-size="26" fill="white">DM image preview</text></svg>`;
+    ch.msgs.push({mine:true,img:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg),time:clock()});
+    renderChats(); renderChat(); scrollBottom(); toast("示例图片已发出（预览）");
+  };
+  function scrollBottom(){ const s=$(".msgs"); if(s) s.scrollTop=s.scrollHeight; }
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clock(){const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+function renderNotes(){
+  const list=$("#noteList"); list.innerHTML="";
+  state.notes.forEach(n=>{
+    const b=el("button","note");
+    b.innerHTML = `<div class="av ${n.color}">${n.avatar}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:8px;align-items:center"><b style="font-size:13px">${n.user}</b><span class="action">${n.action}</span></div>
+        ${n.text?`<div class="txt">${escapeHTML(n.text)}</div>`:""}
+        <div class="row"><span>${n.time}</span>${n.video?`<span class="view">查看视频</span>`:""}</div>
+      </div>`;
+    if(n.video) b.onclick=()=>openVideo(n);
+    list.appendChild(b);
+  });
+}
+function openVideo(n){
+  $("#videoPage").classList.add("on");
+  $("#videoTitle").textContent = "视频";
+  $("#videoCaption").textContent = n.video || "视频";
+  $("#videoAuthor").textContent = n.author || "@作者";
+  toast("已打开对应视频页");
+}
+$("#videoBack").onclick = ()=>$("#videoPage").classList.remove("on");
+const sharePicker = $("#sharePicker");
+state.chats.forEach(ch=>{
+  const b=el("button","btn",ch.name+(ch.group?" · 群聊":""));
+  b.onclick=()=>{
+    ch.msgs.push({mine:true,text:"[视频] 猫在等谁",share:{video:"猫在等谁",author:"@阿野"},time:clock()});
+    ch.time="刚刚"; state.open=ch.id; sharePicker.classList.remove("on");
+    setTab("dm"); renderChats(); renderChat();
+    toast("已分享到"+ch.name+"（仅演示）");
+  };
+  sharePicker.appendChild(b);
+});
+$("#shareDemo").onclick=()=>sharePicker.classList.toggle("on");
+let demoRefreshed=false;
+$("#refreshDemo").onclick=()=>{
+  if(state.tab!=="dm"){toast("先切换到私信");return;}
+  if(!demoRefreshed){
+    state.chats[0].msgs.push({text:"刷新后看到的新消息（示例）",time:clock()});
+    state.chats[0].time="刚刚"; demoRefreshed=true;
+    renderChats(); renderChat(); toast("已刷新示例私信");
+  } else toast("当前没有更多示例消息");
+};
+function setTab(tab){
+  state.tab=tab;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
+  $("#dmBody").style.display = tab==="dm"?"flex":"none";
+  $("#noteBody").style.display = tab==="note"?"flex":"none";
+  $("#panelTitle").textContent = tab==="dm"?"私信":"通知";
+  if(tab==="dm") renderChat(); else {state.open=null; renderNotes();}
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setTab(t.dataset.tab));
+$("#theme").onclick=()=>{document.body.dataset.theme=document.body.dataset.theme==="dark"?"light":"dark";};
+$("#readonly").onclick=(e)=>{state.readonly=!state.readonly; e.target.textContent=state.readonly?"返回可发送":"查看改造前"; if(state.tab!=="dm") setTab("dm"); else renderChat(); toast(state.readonly?"已切换到改造前的只读私信":"已恢复可发送的私信");};
+$("#demoImage").onclick=()=>{if(!window.__addDemoImage){toast("先打开一个会话");return;} window.__addDemoImage();};
+$("#collapse").onclick=()=>toast(state.tab==="dm"?"收起私信面板（预览）":"收起通知面板（预览）");
+// 打开时先展示会话列表；支持 ?chat=c1 / ?tab=note 直接进入
+const params = new URLSearchParams(location.search);
+if (params.get("readonly") === "1") { state.readonly = true; const b=$("#readonly"); b.textContent="返回可发送"; }
+if (params.get("chat")) state.open = params.get("chat");
+renderChats(); renderChat();
+if (params.get("tab") === "note") setTab("note");
+if (params.get("demo") === "1" && state.open) setTimeout(()=>window.__addDemoImage && window.__addDemoImage(), 200);
+setTimeout(()=>toast("交互预览已就绪：示例消息不会发往抖音"),600);
+</script>
+</body>
+</html>

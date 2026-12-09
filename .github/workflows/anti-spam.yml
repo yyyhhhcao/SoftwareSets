@@ -1,0 +1,97 @@
+name: Anti Spam
+
+# Bots answer new issues with "run this to fix it" PowerShell (ClickFix) that
+# downloads and runs malware (#332, #341). Delete those comments and warn the
+# issue author, whose GitHub email notification still carries the command.
+
+on:
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  scan:
+    name: Remove remote-script phishing comments
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const comment = context.payload.comment;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const marker = "<!-- mydouyin-anti-spam -->";
+
+            const trusted = new Set(["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]);
+            if (
+              trusted.has(comment.author_association) ||
+              comment.user?.type === "Bot" ||
+              (issue.user && comment.user?.id === issue.user.id)
+            ) {
+              return;
+            }
+
+            // Quoted lines are victims replying to (or by email to) a spam
+            // comment. Backticks are Markdown code marks, and also PowerShell's
+            // escape character for obfuscated names like i`e`x.
+            const text = (comment.body || "")
+              .split(/\r?\n/)
+              .filter(line => !/^\s*>/.test(line))
+              .join("\n")
+              .replace(/[\u200b-\u200d\u2060\ufeff`]/g, "");
+
+            const fetch = String.raw`\birm\b|\biwr\b|invoke-webrequest|invoke-restmethod|downloadstring|downloadfile|net\.webclient|frombase64string|-f\s*["']`;
+            const rules = [
+              ["ps-iex-fetch", new RegExp(String.raw`\b(iex|invoke-expression)\s*[(\[$"'&{][^\n]{0,200}?(${fetch})`, "i")],
+              ["ps-fetch-iex", new RegExp(String.raw`(${fetch})[^\n]{0,300}?\|\s*(iex|invoke-expression)\b`, "i")],
+              ["ps-fetch-format", /\b(irm|iwr|invoke-webrequest|invoke-restmethod)\s*\([^)]*-f\s*["']/i],
+              ["ps-encoded", /\b(powershell|pwsh)(\.exe)?\b[^\n]{0,200}?\s-(e|ec|enc|encodedcommand)\s+["']?[a-z0-9+\/=]{24,}/i],
+              ["mshta-remote", /\bmshta(\.exe)?\s+["']?(https?:\/\/|vbscript:|javascript:)/i],
+              ["curl-pipe-shell", /\b(curl|wget)\b[^\n|]{0,300}?https?:\/\/[^\n|]*\|\s*(sudo\s+)?(sh|bash|zsh|python[0-9.]*|pwsh|powershell)\b/i],
+              ["certutil-download", /\bcertutil(\.exe)?\b[^\n]{0,200}?-urlcache\b[^\n]{0,200}?https?:\/\//i],
+              ["regsvr32-remote", /\bregsvr32(\.exe)?\b[^\n]{0,200}?\/i:\s*https?:/i],
+              ["rundll32-script", /\brundll32(\.exe)?\b[^\n]{0,200}?javascript:/i],
+            ];
+            const hit = rules.find(([, re]) => re.test(text));
+            if (!hit) {
+              return;
+            }
+
+            // The payload is never logged: the run log is public.
+            core.warning(`Deleting comment ${comment.id} by ${comment.user?.login} on #${issue.number} (rule ${hit[0]})`);
+            try {
+              await github.rest.issues.deleteComment({ owner, repo, comment_id: comment.id });
+            } catch (err) {
+              if (err.status !== 404) throw err;
+            }
+
+            // One warning per burst: skip it while ours is still the newest comment.
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: issue.number,
+              per_page: 100,
+            });
+            const last = comments[comments.length - 1];
+            if (last && (last.body || "").includes(marker)) {
+              return;
+            }
+            const mention = issue.user ? `@${issue.user.login} ` : "";
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issue.number,
+              body: [
+                marker,
+                `⚠️ ${mention}刚才这里有一条疑似钓鱼的评论（让你粘贴运行远程脚本），已被自动删除。`,
+                "",
+                "GitHub 邮件通知里可能还留着那条内容：**请不要在 PowerShell、命令提示符或终端里运行其中的任何命令**。维护者从不让你粘贴运行远程脚本，MyDouyin 只在本仓库的 [Releases](https://github.com/margbug01/MyDouyin/releases) 发布。",
+                "",
+                "如果已经运行过，请先断网，用杀毒软件全盘扫描，并在另一台干净的设备上修改重要账号密码、开启两步验证。",
+              ].join("\n"),
+            });

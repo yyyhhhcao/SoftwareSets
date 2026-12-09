@@ -1,0 +1,306 @@
+name: PR Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: pr-check-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-template:
+    name: PR template & artifacts gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR description, quota, issue confirmation, and changed paths
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, sys, urllib.error, urllib.request
+
+          COLLAB_ASSOCS = {"OWNER", "MEMBER", "COLLABORATOR"}
+          MAX_OPEN_PRS = 2
+
+          title = (os.environ.get("PR_TITLE") or "").strip()
+          raw_body = os.environ.get("PR_BODY") or ""
+          body = re.sub(r"<!--.*?-->", "", raw_body, flags=re.S)
+          author = (os.environ.get("PR_AUTHOR") or "").strip()
+          author_assoc = (os.environ.get("PR_AUTHOR_ASSOC") or "").strip().upper()
+          head_ref = (os.environ.get("PR_HEAD_REF") or "").strip()
+          pr_num_s = (os.environ.get("PR_NUMBER") or "").strip()
+          pr_num = int(pr_num_s) if pr_num_s.isdigit() else 0
+          repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
+          token = (os.environ.get("GITHUB_TOKEN") or "").strip()
+          is_collab = author_assoc in COLLAB_ASSOCS
+
+          def gh_get(api_path):
+              req = urllib.request.Request(
+                  f"https://api.github.com{api_path}",
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {token}",
+                      "User-Agent": "mydouyin-pr-gate",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
+
+          errors = []
+          if len(title) < 6:
+              errors.append("PR 标题过短，请写明修复或功能内容。")
+
+          sections = {}
+          current = None
+          for line in body.splitlines():
+              m = re.match(r"^##\s+(.+?)\s*$", line)
+              if m:
+                  current = m.group(1)
+                  sections.setdefault(current, [])
+              elif current is not None:
+                  sections[current].append(line)
+
+          required = [
+              ("解决什么问题", 4),
+              ("用户做什么操作会触发", 4),
+              ("入口", 4),
+              ("怎么验证的", 4),
+              ("副作用与退化边界", 8),
+              ("自查", 10),
+          ]
+          for req, min_len in required:
+              content = "\n".join(sections.get(req, [])).strip()
+              if len(content) < min_len:
+                  errors.append(f"PR 描述缺少必填章节或内容过短：`## {req}`（见 .github/pull_request_template.md）")
+
+          side_effect_text = "\n".join(sections.get("副作用与退化边界", [])).strip()
+          if side_effect_text and re.fullmatch(r"(无|暂无|没有|none|n/?a|-|_No response_)[。！!. ]*", side_effect_text, re.I):
+              errors.append("`## 副作用与退化边界` 不能只填「无」，请说明已检查的最坏场景或为何不会引入回归。")
+
+          if not is_collab:
+              checklist_lines = sections.get("自查", [])
+              checked = []
+              unchecked = []
+              for line in checklist_lines:
+                  s = line.strip()
+                  if re.match(r"^[-*]\s+\[[xX]\]\s+", s):
+                      checked.append(s)
+                  elif re.match(r"^[-*]\s+\[\s\]\s+", s):
+                      unchecked.append(s)
+              if unchecked:
+                  errors.append("`## 自查` 中仍有未勾选的项目，请完成后勾选。")
+              checked_blob = "\n".join(checked).lower()
+              mandatory_checks = [
+                  ("poteto-mode", "用 pstack 的 poteto-mode 分析和修改"),
+                  ("一个 pr 只做", "一个 PR 只做一个功能或一个修复"),
+                  ("调用方", "新代码接进真正的调用方"),
+                  ("go test", "本地跑过 go test"),
+              ]
+              for needle, label in mandatory_checks:
+                  if needle not in checked_blob:
+                      errors.append(f"`## 自查` 缺少已勾选的必填项「{label}」（请勿删除模板自查项）。")
+
+          entry_text = "\n".join(sections.get("入口", []))
+          refs = re.findall(r"`?([A-Za-z0-9_./-]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?`?", entry_text)
+          if "入口" in sections and len(entry_text.strip()) >= 4:
+              if not refs:
+                  errors.append("`## 入口` 必须包含至少一处 `file:line` 调用位置（例如 `internal/app/ui.go:120`）。")
+              else:
+                  valid_refs = 0
+                  for rel_path, start_s, end_s in refs:
+                      p = pathlib.Path(rel_path)
+                      if not p.is_file():
+                          continue
+                      nlines = max(1, len(p.read_bytes().splitlines()))
+                      start = int(start_s)
+                      end = int(end_s) if end_s else start
+                      if 1 <= start <= end <= nlines:
+                          valid_refs += 1
+                      else:
+                          errors.append(f"`## 入口` 引用的行号超出文件范围：`{rel_path}:{start_s}`（文件共 {nlines} 行）")
+                  if valid_refs == 0:
+                      errors.append("`## 入口` 中未找到仓库内真实存在的 `file:line` 路径。")
+
+          if not is_collab:
+              if repo and token and author:
+                  try:
+                      open_prs = gh_get(f"/repos/{repo}/pulls?state=open&per_page=100")
+                      author_nums = sorted({
+                          p["number"] for p in open_prs
+                          if (p.get("user") or {}).get("login", "").lower() == author.lower()
+                      } | ({pr_num} if pr_num else set()))
+                      if len(author_nums) > MAX_OPEN_PRS:
+                          listed = ", ".join(f"#{n}" for n in author_nums)
+                          errors.append(f"外部贡献者同时最多保留 {MAX_OPEN_PRS} 个 Open PR（当前有 {len(author_nums)} 个：{listed}），请先等前序 PR 收口后再提新的。")
+                  except Exception as exc:
+                      print(f"::warning::Open PR quota check skipped: {exc}", file=sys.stderr)
+
+              is_exempt_prefix = bool(re.match(r"^(fix|test|docs|ci|build|revert)(\(|:|/|\b)", title, re.I))
+              needs_confirmed_issue = (
+                  bool(re.match(r"^(feat|perf|refactor)(\(|:|/|\b)", title, re.I))
+                  or bool(re.match(r"^(feat|perf|refactor)/", head_ref, re.I))
+                  or (not is_exempt_prefix and bool(re.search(r"(性能|优化|预取|缓存|新增|支持|自定义|隐藏|快捷键)", title)))
+              )
+              if needs_confirmed_issue:
+                  issue_scope = "\n".join(sections.get("关联 Issue", [])) + "\n" + "\n".join(sections.get("解决什么问题", [])) + "\n" + title
+                  issue_nums = sorted({int(n) for n in re.findall(r"#(\d+)", issue_scope) if int(n) != pr_num})
+                  if not issue_nums:
+                      errors.append("feat / perf 类 PR 必须先开 issue 获维护者确认，并在 `## 关联 Issue` 中写明 `#编号`。")
+                  elif repo and token:
+                      confirmed = False
+                      checked_any = False
+                      for num in issue_nums[:5]:
+                          try:
+                              iss = gh_get(f"/repos/{repo}/issues/{num}")
+                              checked_any = True
+                              if "pull_request" in iss:
+                                  continue
+                              if (iss.get("author_association") or "").upper() in COLLAB_ASSOCS:
+                                  confirmed = True
+                                  break
+                              comments = gh_get(f"/repos/{repo}/issues/{num}/comments?per_page=100")
+                              if any((c.get("author_association") or "").upper() in COLLAB_ASSOCS for c in comments):
+                                  confirmed = True
+                                  break
+                          except urllib.error.HTTPError as exc:
+                              if exc.code in (404, 410):
+                                  checked_any = True
+                                  continue
+                              print(f"::warning::Issue #{num} lookup HTTP {exc.code}, skipped", file=sys.stderr)
+                              confirmed = True
+                              break
+                          except Exception as exc:
+                              print(f"::warning::Issue #{num} lookup skipped: {exc}", file=sys.stderr)
+                              confirmed = True
+                              break
+                      if checked_any and not confirmed:
+                          listed = ", ".join(f"#{n}" for n in issue_nums[:5])
+                          errors.append(f"关联的 Issue（{listed}）不存在或尚未获得维护者确认。feat / perf 类改动请先在 issue 中等维护者确认后再提 PR。")
+
+          base = os.environ.get("BASE_SHA") or ""
+          head = os.environ.get("HEAD_SHA") or "HEAD"
+          if base:
+              diff_out = subprocess.check_output(["git", "diff", "--name-only", f"{base}...{head}"], text=True)
+              for path in diff_out.splitlines():
+                  path = path.strip()
+                  if not path:
+                      continue
+                  if path.startswith("build.noindex/") or path.endswith((".exe", ".dmg", ".apk", ".deb", ".rpm", ".delta")):
+                      errors.append(f"禁止提交构建产物或二进制包：`{path}`")
+                  if path == "skills-lock.json" or path.startswith((".agents/", ".claude/skills/", ".cursor/rules/")):
+                      errors.append(f"禁止提交本地 Agent 技能/规则安装产物：`{path}`")
+
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}", file=sys.stderr)
+              sys.exit(1)
+          print(f"PR description verified ({len(refs)} file:line reference(s)).")
+          PY
+
+  vet:
+    name: Cross-platform go vet & gofmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check gofmt on changed Go files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only --diff-filter=ACMR "${BASE_SHA}...${HEAD_SHA}" -- '*.go' || true)
+          if [[ -n "$changed" ]]; then
+            unformatted=$(echo "$changed" | xargs gofmt -l)
+            if [[ -n "$unformatted" ]]; then
+              echo "::error::以下 Go 文件未执行 gofmt："
+              echo "$unformatted"
+              exit 1
+            fi
+          fi
+
+      - name: Cross-platform go vet (windows, darwin)
+        run: |
+          GOOS=windows GOARCH=amd64 go vet . ./cmd/hevcdiag ./internal/... &
+          pid_win=$!
+          GOOS=darwin GOARCH=arm64 go vet . ./cmd/hevcdiag ./cmd/hgdiag ./cmd/nativevideo ./cmd/play ./cmd/spike ./internal/... &
+          pid_mac=$!
+          wait "$pid_win"
+          wait "$pid_mac"
+
+  test:
+    name: Fast tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Ensure Pango and CJK font for headless UI tests
+        run: |
+          if ! ldconfig -p | grep -q 'libpangocairo-1\.0\.so\.0' || ! fc-list :lang=zh | grep -q .; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends libpangocairo-1.0-0 fonts-wqy-microhei
+          fi
+
+      - name: Run short unit tests across workspace
+        run: go test -short . ./cmd/hevcdiag ./cmd/hgdiag ./cmd/spike ./internal/...
+
+  race:
+    name: Race detector on core & protocol packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run race detector on core & protocol packages
+        run: |
+          go test -race -short \
+            ./internal/media \
+            ./internal/tvbox \
+            ./internal/core \
+            ./internal/companion \
+            ./internal/dy \
+            ./internal/hg/... \
+            ./internal/bili \
+            ./internal/yt \
+            ./internal/rr \
+            ./internal/tiktok \
+            ./internal/hub \
+            ./internal/netproxy \
+            ./internal/sign/...

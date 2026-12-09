@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="sqClip">
+      <rect x="64" y="64" width="896" height="896" rx="206" />
+    </clipPath>
+    <clipPath id="cardClip">
+      <path d="M 394.0 128.0 L 630.0 128.0 C 630.0 352.4, 806.0 581.0, 806.0 752.0 C 806.0 830.9, 746.4 888.0, 664.0 888.0 L 360.0 888.0 C 277.6 888.0, 218.0 830.9, 218.0 752.0 C 218.0 581.0, 394.0 352.4, 394.0 128.0 Z" />
+    </clipPath>
+
+    <linearGradient id="bgGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#D7E0EC" />
+      <stop offset="36%" stop-color="#F2F5FA" />
+      <stop offset="100%" stop-color="#DCE4F0" />
+    </linearGradient>
+
+    <radialGradient id="edgePullShadow" cx="0.5" cy="0.06" r="0.52">
+      <stop offset="0%" stop-color="#020617" stop-opacity="0.50" />
+      <stop offset="48%" stop-color="#1E293B" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#64748B" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="cardBody" x1="0.5" y1="1" x2="0.5" y2="0">
+      <stop offset="0%" stop-color="#111521" />
+      <stop offset="65%" stop-color="#181E2F" />
+      <stop offset="100%" stop-color="#06080E" />
+    </linearGradient>
+
+    <radialGradient id="cardInnerGlow" cx="0.5" cy="0.62" r="0.54">
+      <stop offset="0%" stop-color="#334155" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#05070C" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="abyssSwallowFade" gradientUnits="userSpaceOnUse" x1="512" y1="290" x2="512" y2="178">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="56%" stop-color="#000000" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="1" />
+    </linearGradient>
+
+    <linearGradient id="cardRimStroke" x1="0.5" y1="1" x2="0.5" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26" />
+      <stop offset="65%" stop-color="#E2E8F0" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="arcRimGlow" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="22%" stop-color="#25F4EE" stop-opacity="0.80" />
+      <stop offset="46%" stop-color="#818CF8" stop-opacity="0.34" />
+      <stop offset="54%" stop-color="#FB7185" stop-opacity="0.34" />
+      <stop offset="78%" stop-color="#FE2C55" stop-opacity="0.80" />
+      <stop offset="100%" stop-color="#FE2C55" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="sqRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+    </linearGradient>
+
+    <filter id="cardDrop" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0F172A" flood-opacity="0.25" />
+    </filter>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" />
+    </filter>
+    <filter id="wideGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26" />
+    </filter>
+  </defs>
+  <g transform="translate(100 100) scale(0.919643) translate(-64 -64)">
+  <g clip-path="url(#sqClip)">
+    <rect x="64" y="64" width="896" height="896" fill="url(#bgGrad)" />
+    <rect x="64" y="64" width="896" height="896" fill="url(#edgePullShadow)" />
+
+    <g filter="url(#cardDrop)">
+      <path d="M 394.0 128.0 L 630.0 128.0 C 630.0 352.4, 806.0 581.0, 806.0 752.0 C 806.0 830.9, 746.4 888.0, 664.0 888.0 L 360.0 888.0 C 277.6 888.0, 218.0 830.9, 218.0 752.0 C 218.0 581.0, 394.0 352.4, 394.0 128.0 Z" fill="url(#cardBody)" />
+      <g clip-path="url(#cardClip)">
+        <rect x="64" y="64" width="896" height="896" fill="url(#cardInnerGlow)" />
+        <path d="M 453.0 128.0 C 453.0 352.4, 365.0 581.0, 365.0 752.0 L 365.0 888.0" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <path d="M 512.0 128.0 C 512.0 352.4, 512.0 581.0, 512.0 752.0 L 512.0 888.0" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <path d="M 571.0 128.0 C 571.0 352.4, 659.0 581.0, 659.0 752.0 L 659.0 888.0" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <path d="M 348.3 328.8 Q 512.0 303.5 675.7 328.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <path d="M 288.7 484.2 Q 512.0 461.3 735.3 484.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <path d="M 231.5 630.1 Q 512.0 609.5 792.5 630.1" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <path d="M 206.8 740.5 Q 512.0 721.9 817.2 740.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.065" stroke-width="2" />
+        <g transform="translate(503.0 618.0) scale(0.980)" fill="none" stroke="#25F4EE" stroke-width="72.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 28.0 -224.0 L 28.0 92.0 A 88.0 88.0 0 1 1 -60.0 4.0" /><path d="M 28.0 -212.0 C 28.0 -134.0, 82.0 -92.0, 146.0 -88.0" /></g>
+        <g transform="translate(529.0 638.0) scale(0.980)" fill="none" stroke="#FE2C55" stroke-width="72.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 28.0 -224.0 L 28.0 92.0 A 88.0 88.0 0 1 1 -60.0 4.0" /><path d="M 28.0 -212.0 C 28.0 -134.0, 82.0 -92.0, 146.0 -88.0" /></g>
+        <g transform="translate(516.0 628.0) scale(0.980)" fill="none" stroke="#FFFFFF" stroke-width="72.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 28.0 -224.0 L 28.0 92.0 A 88.0 88.0 0 1 1 -60.0 4.0" /><path d="M 28.0 -212.0 C 28.0 -134.0, 82.0 -92.0, 146.0 -88.0" /></g>
+        <rect x="64" y="64" width="896" height="896" fill="url(#abyssSwallowFade)" />
+      </g>
+      <path d="M 394.0 128.0 L 630.0 128.0 C 630.0 352.4, 806.0 581.0, 806.0 752.0 C 806.0 830.9, 746.4 888.0, 664.0 888.0 L 360.0 888.0 C 277.6 888.0, 218.0 830.9, 218.0 752.0 C 218.0 581.0, 394.0 352.4, 394.0 128.0 Z" fill="none" stroke="url(#cardRimStroke)" stroke-width="3.5" />
+    </g>
+
+    <ellipse cx="512" cy="36" rx="344" ry="172" fill="none" stroke="url(#arcRimGlow)" stroke-width="22" opacity="0.55" filter="url(#wideGlow)" />
+    <ellipse cx="512" cy="36" rx="338" ry="170" fill="none" stroke="url(#arcRimGlow)" stroke-width="11" filter="url(#softGlow)" />
+    <ellipse cx="512" cy="36" rx="336" ry="168" fill="#000000" stroke="url(#arcRimGlow)" stroke-width="3" />
+  </g>
+  <rect x="66.5" y="66.5" width="891" height="891" rx="203.5" fill="none" stroke="url(#sqRim)" stroke-width="5" />
+  </g>
+</svg>
