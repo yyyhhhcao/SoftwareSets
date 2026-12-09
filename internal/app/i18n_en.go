@@ -7,6 +7,7 @@ var enText = map[string]string{
 	"已读状态暂不可用":   "Read status unavailable",
 	"本会话已读状态已同步": "Conversation marked as read",
 	"已发送":        "Sent",
+	"副栏导航 · %s":  "Side navigation · %s",
 	"已读":         "Read",
 	"私信已发送":      "Message sent",
 	"抖音：收到新私信":   "Douyin: new direct message",

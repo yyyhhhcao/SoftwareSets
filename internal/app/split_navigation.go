@@ -52,11 +52,13 @@ func (a *app) sideAlignedHeader(c *ui.Context, width, height float32, windowBar,
 func (a *app) sideNavigation(c *ui.Context) {
 	p := &a.split.picker
 	if p.mode != a.split.side {
+		p.gen++
+		p.mode, p.query, p.searched, p.results, p.searching, p.searchErr = a.split.side, "", "", nil, false, ""
 		p.section = ""
 	}
 	ui.Column(c.Key("split-side-nav")).Width(56).Padding(12, 8).Gap(8).AlignItems(ui.Center).Children(func() {
 		item := func(key, label string, icon *ui.SVG) {
-			b := ui.ButtonBase(c.Key("side-nav-"+key)).Size(40, 40).Radius(12).Center().Label(tl(label)).Tooltip(tl(label))
+			b := ui.ButtonBase(c.Key("side-nav-"+key)).Size(40, 40).Radius(12).Center().Label(tl("副栏导航 · " + tl(label))).Tooltip(tl(label))
 			active := p.section == key && p.open
 			if active {
 				b.Background(pal.press)
