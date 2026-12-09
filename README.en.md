@@ -17,15 +17,17 @@ Each platform's session is stored locally and restored when possible. An expired
 
 ## Run
 
+On macOS 13 or later, download the [MyEnjoy 0.0.1 universal DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.1/myenjoy-0.0.1.dmg) for Apple Silicon and Intel Macs. Open the DMG and drag MyEnjoy.app to Applications. This release is not notarized by Apple, so macOS may require you to allow it in Security settings on first launch.
+
 Go 1.27.3 or later is required.
 
 ```sh
 go run .
 go test -short . ./internal/...
-go tool mygo build -platform darwin/arm64 -skip-dmg -skip-notarize -o build.noindex
+go tool mygo build -platform darwin/universal -skip-notarize -o build.noindex
 ```
 
-The macOS app is created at `build.noindex/darwin-arm64/MyEnjoy.app`.
+The DMG and app are created in `build.noindex/darwin-universal/`.
 
 For local Douyin direct-message access in a browser, start the app with `MYDOUYIN_DM_PORT=8766` and open the private link printed in the log. The page listens only on `127.0.0.1` and requires the desktop app to keep running.
 

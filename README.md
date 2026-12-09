@@ -23,6 +23,8 @@ MyEnjoy 是原创开发的桌面软件，在同一个窗口中提供 **抖音、
 
 ## 运行
 
+macOS 13 或更新版本可下载 [MyEnjoy 0.0.1 通用版 DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.1/myenjoy-0.0.1.dmg)，同时支持 Apple Silicon 和 Intel。打开 DMG 后将 MyEnjoy.app 拖入“应用程序”。此版本未经过 Apple 公证，首次打开可能需要在系统安全设置中手动允许。
+
 需要 Go 1.27.3 或更新版本。在项目根目录执行：
 
 ```sh
@@ -35,13 +37,13 @@ go run .
 go test -short . ./internal/...
 ```
 
-构建 macOS Apple Silicon 应用：
+构建同时支持 Apple Silicon 与 Intel 的 macOS 通用版 DMG：
 
 ```sh
-go tool mygo build -platform darwin/arm64 -skip-dmg -skip-notarize -o build.noindex
+go tool mygo build -platform darwin/universal -skip-notarize -o build.noindex
 ```
 
-应用包位于 `build.noindex/darwin-arm64/MyEnjoy.app`。
+DMG 位于 `build.noindex/darwin-universal/`，内含 MyEnjoy.app。
 
 如需在本机浏览器访问抖音私信，启动时设置 `MYDOUYIN_DM_PORT=8766`，然后打开日志中的私信链接。该页面仅监听 `127.0.0.1`，且需要桌面应用保持运行。
 
