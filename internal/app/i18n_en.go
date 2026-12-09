@@ -4,6 +4,11 @@ package app
 // A line with verbs is a template: tl fills in the values it finds there.
 // go test -run TestEnglishHasEveryString lists the strings it lacks.
 var enText = map[string]string{
+	"网页平台":           "Web platform",
+	"百度贴吧":           "Baidu Tieba",
+	"兴趣社区 · 热帖 · 交流": "Communities · Trending · Discussions",
+	"网页平台配置":         "Web platform configuration",
+	"填写配置文件中的网址并重新构建，即可启用网页平台。": "Enter a URL in the configuration file and rebuild to enable the web platform.",
 	"已读状态暂不可用":   "Read status unavailable",
 	"本会话已读状态已同步": "Conversation marked as read",
 	"已发送":        "Sent",

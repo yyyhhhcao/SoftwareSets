@@ -574,7 +574,7 @@ type app struct {
 	historyWait int    // 观看历史's gen while it waits for them to be told to load (freshHistory), 0 none
 	historyFind string // what is typed in 观看历史's search field (#61)
 
-	fourPlatformsOnly   bool         // production desktop limits navigation to the supported four
+	fourPlatformsOnly   bool         // production desktop limits navigation to supported integrations
 	settingsOpen        bool         // the settings dialog (settings.go)
 	settingsPage        settingsPage // the page of it shown
 	settingsKeyQuery    string       // live search query on 快捷键
@@ -608,6 +608,7 @@ type app struct {
 	hg            *hgApp
 	bili          *biliApp
 	xhs           *xhsApp
+	customWeb     *customWebApp
 	yt            *ytApp
 	ytWeb         ytWeb
 	rr            *rrApp
@@ -4625,6 +4626,7 @@ func Run() error {
 			a.hgClose()
 			a.biliClose()
 			a.xhsClose()
+			a.customWebClose()
 			a.ytClose()
 			a.rrClose()
 			a.tvClose()

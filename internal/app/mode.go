@@ -36,6 +36,7 @@ const (
 	modeFanqie
 	modeLive
 	modeXiaohongshu
+	modeCustomWeb
 )
 
 func (m appMode) String() string {
@@ -56,6 +57,8 @@ func (m appMode) String() string {
 		return "fanqie"
 	case modeLive:
 		return "live"
+	case modeCustomWeb:
+		return "custom-web"
 	case modeXiaohongshu:
 		return "xiaohongshu"
 	}
@@ -80,6 +83,8 @@ func parseAppMode(s string) appMode {
 		return modeFanqie
 	case "live", "mylive", "livehub":
 		return modeLive
+	case "custom-web":
+		return modeCustomWeb
 	case "xiaohongshu", "xhs", "rednote":
 		return modeXiaohongshu
 	}
@@ -115,6 +120,8 @@ func modeTitle(m appMode) string {
 		return "MyFanqie"
 	case modeLive:
 		return "MyLive"
+	case modeCustomWeb:
+		return customPlatform.config.Name
 	case modeXiaohongshu:
 		return "小红书"
 	}
@@ -139,6 +146,8 @@ func modeLogo(m appMode) *ui.Bitmap {
 		return fanqieLogo
 	case modeLive:
 		return liveLogo
+	case modeCustomWeb:
+		return customPlatform.logo
 	case modeXiaohongshu:
 		return xiaohongshuLogo
 	}
@@ -729,15 +738,15 @@ func (a *app) switchMode(next appMode) {
 }
 
 func supportedPlatform(m appMode) bool {
-	return m == modeDouyin || m == modeBili || m == modeHongguo || m == modeXiaohongshu
+	return m == modeDouyin || m == modeBili || m == modeHongguo || m == modeXiaohongshu || m == modeCustomWeb
 }
 
-const modeCount = int(modeXiaohongshu) + 1
+const modeCount = int(modeCustomWeb) + 1
 
 // The zero-value layout presents these platforms first. A saved custom order
 // still takes precedence.
 var defaultModeOrder = [modeCount]appMode{
-	modeDouyin, modeBili, modeHongguo, modeXiaohongshu,
+	modeDouyin, modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb,
 	modeTikTok, modeYouTube, modeRenren, modeTVBox, modeFanqie, modeLive,
 }
 
@@ -778,11 +787,11 @@ func (l modeLayout) shown() []appMode {
 	return slices.DeleteFunc(l.ordered(), func(m appMode) bool { return l.hidden[m] })
 }
 
-// The main product switcher offers the four supported platforms. Older
+// The main product switcher offers the supported platforms and website template. Older
 // integrations remain in the codebase for compatibility with saved settings.
 func (a *app) platformModes() []appMode {
 	ms := slices.DeleteFunc(a.modes.shown(), func(m appMode) bool {
-		return m != modeDouyin && m != modeBili && m != modeHongguo && m != modeXiaohongshu
+		return !supportedPlatform(m)
 	})
 	if len(ms) == 0 {
 		return []appMode{modeDouyin}
@@ -933,6 +942,8 @@ func (a *app) suspendMode(m appMode) {
 		a.fqSuspend()
 	case modeLive:
 		a.liveSuspend()
+	case modeCustomWeb:
+		a.customWebSuspend()
 	case modeXiaohongshu:
 		a.xhsSuspend()
 	}
@@ -964,6 +975,8 @@ func (a *app) enterMode(m appMode) {
 	case modeLive:
 		a.ensureLive()
 		a.liveEnsureActiveLoaded()
+	case modeCustomWeb:
+		a.ensureCustomWeb()
 	case modeXiaohongshu:
 		a.ensureXHS()
 	case modeTikTok:
@@ -1041,9 +1054,10 @@ var modeAbout = [modeCount]struct{ short, sub string }{
 	modeFanqie:      {"番茄", "番茄小说 · 书架 · 阅读"},
 	modeLive:        {"聚合直播", "聚合直播 · 虎牙 · 斗鱼 · B站 · 抖音"},
 	modeXiaohongshu: {"小红书", "发现 · 搜索 · 笔记"},
+	modeCustomWeb:   {customPlatform.config.Name, "兴趣社区 · 热帖 · 交流"},
 }
 
-// modeKeyName is the shortcut for the four supported platforms.
+// modeKeyName is the shortcut for the supported platforms.
 func modeKeyName(m appMode) string {
 	key := 0
 	switch m {
@@ -1055,6 +1069,8 @@ func modeKeyName(m appMode) string {
 		key = 3
 	case modeXiaohongshu:
 		key = 4
+	case modeCustomWeb:
+		key = 5
 	default:
 		return onOff(runtime.GOOS == "darwin", "⌘", "Ctrl+") + strconv.Itoa(int(m)+1)
 	}
@@ -1276,7 +1292,7 @@ func (a *app) dockItem(c *ui.Context, m appMode) {
 func (a *app) modeSettings(c *ui.Context, group func(string, func()), row func(string, string, func()), seg func(string, string, string, []string, func(string))) {
 	group("频道顺序与显示", func() {
 		ms := slices.DeleteFunc(a.modes.ordered(), func(m appMode) bool {
-			return m != modeDouyin && m != modeBili && m != modeHongguo && m != modeXiaohongshu
+			return !supportedPlatform(m)
 		})
 		lastShown := len(a.platformModes()) == 1
 		moveBtn := func(key string, icon *ui.SVG, label string, disabled bool) bool {

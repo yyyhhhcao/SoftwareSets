@@ -1,6 +1,6 @@
 # MyEnjoy
 
-MyEnjoy 是原创开发的桌面软件，在同一个窗口中提供 **抖音、哔哩哔哩、红果、小红书** 四个平台。应用启动图标为透明背景的礼物盒。
+MyEnjoy 是一款桌面软件，在同一个窗口中提供 **抖音、哔哩哔哩、红果、小红书、百度贴吧** 五个平台。应用启动图标为透明背景的礼物盒。
 
 ## 使用截图
 
@@ -15,17 +15,18 @@ MyEnjoy 是原创开发的桌面软件，在同一个窗口中提供 **抖音、
 | 抖音 | 浏览、搜索、播放、登录；私信发送文字和图片、粘贴图片、预览图片，以及将视频分享到聊天。 |
 | 哔哩哔哩 | 浏览、搜索、播放和登录。 |
 | 红果 | 浏览、搜索、播放短剧与漫剧，并保存本地观看进度。 |
-| 小红书 | 在内置页面浏览、搜索、阅读笔记和登录。 |
+| 小红书 | 内嵌浏览、搜索、阅读笔记和登录；平板风格布局，网页跳转在软件内处理。 |
+| 百度贴吧 | 内嵌浏览贴吧和帖子、登录；平板风格布局，网页跳转在软件内处理。 |
 
-点击左上角切换平台。快捷键为 `⌘1`—`⌘4`，Windows 上为 `Ctrl+1`—`Ctrl+4`，顺序与上表一致。当前桌面界面仅能进入这四个平台。
+点击左上角切换平台。快捷键为 `⌘1`—`⌘5`，Windows 上为 `Ctrl+1`—`Ctrl+5`，顺序与上表一致。可修改第五个平台的 `internal/app/webplatform/config.json`，填写名称、网址和本地图标文件名后重新构建。[查看配置和构建说明](internal/app/webplatform/README.md)。
 
 登录会话分别保存在本机，重新打开软件时会尝试恢复。会话过期时需要重新登录。
 
 ## 运行
 
-macOS 13 或更新版本可下载 [MyEnjoy 0.0.3 通用版 DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.3/myenjoy-0.0.3.dmg)，同时支持 Apple Silicon 和 Intel。打开 DMG 后将 MyEnjoy.app 拖入“应用程序”。此版本未经过 Apple 公证，首次打开可能需要在系统安全设置中手动允许。
+macOS 13 或更新版本可下载 [MyEnjoy 1.0.0 通用版 DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v1.0.0/myenjoy-1.0.0.dmg)，同时支持 Apple Silicon 和 Intel。打开 DMG 后将 MyEnjoy.app 拖入“应用程序”。此版本未经过 Apple 公证，首次打开可能需要在系统安全设置中手动允许。
 
-Windows 10/11 64 位可下载 [MyEnjoy 0.0.3 EXE](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.3/MyEnjoy-0.0.3-windows-x64.exe)，单文件运行。此文件未经代码签名，首次打开可能出现安全提示；Windows 真机启动尚未验证。
+Windows 10/11 64 位可下载 [MyEnjoy 1.0.0 EXE](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v1.0.0/MyEnjoy-1.0.0-windows-x64.exe)，单文件运行。此文件未经代码签名，首次打开可能出现安全提示；Windows 真机启动尚未验证。
 
 需要 Go 1.27.3 或更新版本。在项目根目录执行：
 
@@ -47,7 +48,7 @@ go tool mygo build -platform darwin/universal -skip-notarize -o build.noindex
 
 DMG 位于 `build.noindex/darwin-universal/`，内含 MyEnjoy.app。
 
-如需在本机浏览器访问抖音私信，启动时设置 `MYDOUYIN_DM_PORT=8766`，然后打开日志中的私信链接。该页面仅监听 `127.0.0.3`，且需要桌面应用保持运行。
+如需在本机浏览器访问抖音私信，启动时设置 `MYDOUYIN_DM_PORT=8766`，然后打开日志中的私信链接。该页面仅监听 `127.0.0.1`，且需要桌面应用保持运行。
 
 ## 本机数据
 

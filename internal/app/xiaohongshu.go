@@ -1,11 +1,16 @@
 package app
 
 import (
+	_ "embed"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
 
 const xhsExploreURL = "https://www.xiaohongshu.com/explore"
+
+//go:embed xiaohongshu_tablet.js
+var xhsTabletScript string
 
 // xhsApp hosts Xiaohongshu's own website in a persistent native WebView.
 // The site's login and content remain in its own browser session.
@@ -32,12 +37,20 @@ func (a *app) ensureXHS() *xhsApp {
 	}
 	// Reuse the default persistent store so an existing Xiaohongshu login
 	// survives both mode switches and app restarts.
-	view, err := a.win.NewWebView(mygo.WebViewOptions{URL: xhsExploreURL, Page: mygo.PageOptions{Session: mygo.DefaultSession()}})
+	view, err := a.win.NewWebView(mygo.WebViewOptions{URL: "about:blank", Page: mygo.PageOptions{
+		Session: mygo.DefaultSession(), PreloadScript: embeddedNavigationScript + "\n" + xhsTabletScript,
+	}})
 	if err != nil {
 		x.err = err.Error()
 		return x
 	}
 	x.view, x.err = view, ""
+	keepNavigationInPage(view.Page())
+	if err := view.Page().LoadURL(xhsExploreURL); err != nil {
+		view.Destroy()
+		x.view, x.err = nil, err.Error()
+		return x
+	}
 	view.Page().SetZoomFactor(1)
 	return x
 }
@@ -62,7 +75,9 @@ func (a *app) xhsView(c *ui.Context) {
 			ui.Row(c.Key("xhs-topbar")).Height(topBarHeight).Padding(0, 8, 0, brandBarLeft()).Gap(8).
 				AlignItems(ui.Center).DragWindow().Children(func() {
 				a.brandSwitcher(c)
-
+				if x.view != nil && iconButton(c.Key("xhs-back"), iconBack, 16, pal.muted, "返回").Clicked() {
+					x.view.Page().GoBack()
+				}
 			})
 			if x.view != nil {
 				ui.WebView(c.Key("xhs-web"), x.view).Grow(1)
