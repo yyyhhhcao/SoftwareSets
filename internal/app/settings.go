@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -1229,6 +1230,17 @@ func (a *app) settingsBody(c *ui.Context) {
 		}
 		matchedAny := false
 		for _, g := range keyGroups {
+			if a.fourPlatformsOnly {
+				switch g.title {
+				case "番茄小说阅读", "聚合直播":
+					continue
+				case "抖音 / TikTok":
+					g.title = "抖音"
+				case "窗口":
+					g.fixed = append([]fixedKey(nil), g.fixed...)
+					g.fixed[0] = fixedKey{onOff(runtime.GOOS == "darwin", "⌘1 / ⌘2 / ⌘3 / ⌘4", "Ctrl + 1 / 2 / 3 / 4"), "切换抖音 / 哔哩哔哩 / 红果 / 小红书"}
+				}
+			}
 			var fixed []fixedKey
 			for _, k := range g.fixed {
 				if matches(g.title, k.what, k.name) {
