@@ -38,7 +38,7 @@ func (a *app) ensureXHS() *xhsApp {
 		return x
 	}
 	x.view, x.err = view, ""
-	view.Page().SetZoomFactor(xhsZoom(a.xhsGridDensity))
+	view.Page().SetZoomFactor(1)
 	return x
 }
 
@@ -64,13 +64,6 @@ func (a *app) xhsView(c *ui.Context) {
 				a.brandSwitcher(c)
 
 			})
-			ui.Row(c.Key("xhs-layout-tools")).Height(42).PaddingX(16).Justify(ui.End).AlignItems(ui.Center).Children(func() {
-				before := a.xhsGridDensity
-				layoutDensityBar(c, "xhs", &a.xhsGridDensity)
-				if before != a.xhsGridDensity && x.view != nil {
-					x.view.Page().SetZoomFactor(xhsZoom(a.xhsGridDensity))
-				}
-			})
 			if x.view != nil {
 				ui.WebView(c.Key("xhs-web"), x.view).Grow(1)
 			} else {
@@ -87,15 +80,4 @@ func (a *app) xhsView(c *ui.Context) {
 		})
 		a.topRight(c)
 	})
-}
-
-func xhsZoom(density string) float64 {
-	switch density {
-	case "medium":
-		return 1
-	case "compact":
-		return 0.8
-	default:
-		return 1.2
-	}
 }

@@ -186,6 +186,7 @@ func (c *Client) imCall(path string, cmd int, body pb) ([]byte, error) {
 // holds of it, oldest first. A group chat's Peer is the group, its name and
 // picture, with no ID.
 type Chat struct {
+	PeerUID uint64
 	ID      string
 	Group   bool
 	Type    int    // the conversation's type: 1 a one-to-one chat, 2 a group
@@ -199,13 +200,15 @@ type Chat struct {
 // "对方回复或关注你之前，只能发送一条文字消息". Text is what the inbox's list
 // shows of it, a share's too.
 type Message struct {
-	Mine, Tip bool
-	Sender    User // in a group chat, who sent one not the user's
-	Text      string
-	Share     Share // what it shares, its ID "" for none
-	Sticker   *Sticker
-	Image     *MessageImage // a private image sent in this conversation
-	Time      time.Time
+	ServerID, Index, IndexV2 uint64
+	Read                     bool
+	Mine, Tip                bool
+	Sender                   User // in a group chat, who sent one not the user's
+	Text                     string
+	Share                    Share // what it shares, its ID "" for none
+	Sticker                  *Sticker
+	Image                    *MessageImage // a private image sent in this conversation
+	Time                     time.Time
 }
 
 type MessageImage struct {
@@ -365,6 +368,7 @@ func chat(b []byte, mySecUID string) (Chat, error) {
 						myUID = uid
 					} else if !ch.Group {
 						ch.Peer.ID = sec
+						ch.PeerUID = uid
 					}
 				}
 			}
@@ -387,6 +391,12 @@ func chat(b []byte, mySecUID string) (Chat, error) {
 		var sender string
 		for _, x := range ms {
 			switch x.n {
+			case 3:
+				m.ServerID = x.v
+			case 4:
+				m.Index = x.v
+			case 17:
+				m.IndexV2 = x.v
 			case 6:
 				kind = x.v
 			case 7:

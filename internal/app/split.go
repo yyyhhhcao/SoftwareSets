@@ -616,73 +616,82 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool, sideW float32) 
 		if over {
 			defer a.dropHint(c, dragged.mode, onOff(!picking && playing && sp.vp != nil, vid, pal), true)
 		}
-		if hasTopBar {
-			barRight := windowTitleBarRight(c)
-			padLeft := float32(12)
-			if a.split.zoomed && bar.Left > 0 {
-				padLeft += bar.Left
+		if a.fourPlatformsOnly {
+			a.sideAlignedHeader(c, sideW, topH, hasTopBar, book)
+		} else {
+			if hasTopBar {
+				barRight := windowTitleBarRight(c)
+				padLeft := float32(12)
+				if a.split.zoomed && bar.Left > 0 {
+					padLeft += bar.Left
+				}
+				compact := sideW-barRight-padLeft < 260
+				ui.Row(c.Key("split-side-top")).Height(topH).Padding(0, 12+barRight, 0, padLeft).Gap(6).
+					AlignItems(ui.Center).Justify(ui.End).Background(pal.bg).DragWindow().Children(func() {
+					a.windowTopControls(c, compact)
+				})
+				ui.Box(c).Height(1).Background(pal.hairline)
 			}
-			compact := sideW-barRight-padLeft < 260
-			ui.Row(c.Key("split-side-top")).Height(topH).Padding(0, 12+barRight, 0, padLeft).Gap(6).
-				AlignItems(ui.Center).Justify(ui.End).Background(pal.bg).DragWindow().Children(func() {
-				a.windowTopControls(c, compact)
+			ui.Row(c.Key("split-side-bar")).Height(44).PaddingX(10).Gap(4).AlignItems(ui.Center).Background(pal.raised).Children(func() {
+				a.sideModeSwitcher(c)
+				ui.Text(c, tl(sp.title)).FontSize(12.5).TextColor(pal.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+				if side != modeNone {
+					if !book && button(iconSearch, "副栏搜索") { // MyFanqie's search box is in its pane
+						a.splitSearch()
+					}
+					if button(iconShuffle, "交换主副栏") {
+						a.splitSwap()
+					}
+				}
+				if button(onOff(a.split.zoomed, iconShrink, iconExpand), onOff(a.split.zoomed, "退出副栏全屏", "副栏全屏")) {
+					a.split.zoomed = !a.split.zoomed
+				}
+				if !a.split.zoomed && button(iconLayers, onOff(a.split.vertical, "改为左右分屏", "改为上下分屏")) {
+					a.split.vertical = !a.split.vertical
+				}
+				if button(iconClose, "关闭分屏") {
+					a.splitClose()
+				}
 			})
-			ui.Box(c).Height(1).Background(pal.hairline)
 		}
-		ui.Row(c.Key("split-side-bar")).Height(44).PaddingX(10).Gap(4).AlignItems(ui.Center).Background(pal.raised).Children(func() {
-			a.sideModeSwitcher(c)
-			ui.Text(c, tl(sp.title)).FontSize(12.5).TextColor(pal.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
-			if side != modeNone {
-				if !book && button(iconSearch, "副栏搜索") { // MyFanqie's search box is in its pane
-					a.splitSearch()
-				}
-				if button(iconShuffle, "交换主副栏") {
-					a.splitSwap()
-				}
-			}
-			if button(onOff(a.split.zoomed, iconShrink, iconExpand), onOff(a.split.zoomed, "退出副栏全屏", "副栏全屏")) {
-				a.split.zoomed = !a.split.zoomed
-			}
-			if !a.split.zoomed && button(iconLayers, onOff(a.split.vertical, "改为左右分屏", "改为上下分屏")) {
-				a.split.vertical = !a.split.vertical
-			}
-			if button(iconClose, "关闭分屏") {
-				a.splitClose()
-			}
-		})
 		if book {
 			ui.Column(c.Key("split-side-book")).Grow(1).MinHeight(0).Clip().Children(func() { a.fqView(c) })
 			return
 		}
-		stage := ui.ButtonBase(c.Key("split-side-stage")).Grow(1).Clip().FocusRing(false).Label(tl("副栏画面"))
-		stageBg := pal.bg
-		if !picking && playing && sp.vp != nil {
-			stageBg = ui.RGB(0, 0, 0)
-		}
-		stage.Children(func() {
-			surface.background(c, stageBg)
-			switch {
-			case picking:
-				a.sidePicker(c, playing, sideW)
-				return
-			case playing && sp.vp != nil:
-				surface.video(c, sp.vp, a.split.sideCover, ui.Element{}, 0).Fill().Fit(onOff(a.split.sideCover, ui.Cover, ui.Contain))
-				a.sideDanmaku(c, sp, stage.Bounds())
-				if sp.paused && sp.err == "" {
-					ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().PassThrough().Children(func() {
-						ui.Icon(c, iconPlay).Size(48, 48).TextColor(white).Opacity(0.85)
-					})
-				}
-			default:
-				a.sideEmpty(c, sp, playing)
+		ui.Row(c.Key("split-side-body")).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+			if a.fourPlatformsOnly && side != modeNone {
+				a.sideNavigation(c)
 			}
-			if sp.err != "" && sp.vp != nil { // without a picture, sideEmpty shows it centred
-				ui.Text(c, tl("播放出错："+sp.err)).FontSize(12).TextColor(white).Absolute().Left(12).Right(12).Bottom(12)
+			stage := ui.ButtonBase(c.Key("split-side-stage")).Grow(1).Clip().FocusRing(false).Label(tl("副栏画面"))
+			stageBg := pal.bg
+			if !picking && playing && sp.vp != nil {
+				stageBg = ui.RGB(0, 0, 0)
+			}
+			stage.Children(func() {
+				surface.background(c, stageBg)
+				switch {
+				case picking:
+					a.sidePicker(c, playing, sideW-onOff(a.fourPlatformsOnly, float32(56), 0))
+					return
+				case playing && sp.vp != nil:
+					surface.video(c, sp.vp, a.split.sideCover, ui.Element{}, 0).Fill().Fit(onOff(a.split.sideCover, ui.Cover, ui.Contain))
+					a.sideDanmaku(c, sp, stage.Bounds())
+					if sp.paused && sp.err == "" {
+						ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().PassThrough().Children(func() {
+							ui.Icon(c, iconPlay).Size(48, 48).TextColor(white).Opacity(0.85)
+						})
+					}
+				default:
+					a.sideEmpty(c, sp, playing)
+				}
+				if sp.err != "" && sp.vp != nil { // without a picture, sideEmpty shows it centred
+					ui.Text(c, tl("播放出错："+sp.err)).FontSize(12).TextColor(white).Absolute().Left(12).Right(12).Bottom(12)
+				}
+			})
+			if stage.Clicked() && !picking && sp.toggle != nil && sp.vp != nil {
+				sp.toggle()
 			}
 		})
-		if stage.Clicked() && !picking && sp.toggle != nil && sp.vp != nil {
-			sp.toggle()
-		}
 		if !playing {
 			return
 		}

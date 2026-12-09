@@ -18,6 +18,7 @@ import (
 // A pick plays in the side; the main pane, its mode and its search box
 // (a.query) stay as they are.
 type splitPicker struct {
+	section   string
 	open      bool    // shown over what the side plays; a side playing nothing shows it anyway
 	mode      appMode // the side mode the search below is for
 	query     string
@@ -152,9 +153,13 @@ func (a *app) splitFeed(m appMode) (items []hub.Item, loading bool, errText stri
 	switch m {
 	case modeHongguo:
 		h := a.ensureHG()
-		l := h.discoverList(hgDiscoverChannels[0])
+		channel := hgDiscoverChannels[0]
+		if a.split.picker.section == "真人剧" || a.split.picker.section == "漫剧" {
+			channel = a.split.picker.section
+		}
+		l := h.discoverList(channel)
 		if !l.loaded && !l.loading && l.err.Kind == hg.ErrKindNone {
-			a.hgLoadDiscover(hgDiscoverChannels[0], true)
+			a.hgLoadDiscover(channel, true)
 		}
 		for _, s := range l.items {
 			items = append(items, hub.Item{Source: hub.Hongguo, ID: s.ID, Title: s.Title, Author: strings.Join(s.Actors, " "), Cover: s.CoverURL})
@@ -166,8 +171,16 @@ func (a *app) splitFeed(m appMode) (items []hub.Item, loading bool, errText stri
 			return nil, false, ""
 		}
 		l := b.homeList(0)
+		if a.split.picker.section == "热门" {
+			l = b.popular
+			if !l.loaded && !l.loading && l.err == "" {
+				a.biliLoadPopular(false)
+			}
+		}
 		if !l.loaded && !l.loading && l.err == "" {
-			a.biliLoadHome(0, false)
+			if a.split.picker.section != "热门" {
+				a.biliLoadHome(0, false)
+			}
 		}
 		for _, v := range l.items {
 			items = append(items, hub.Item{Source: hub.Bili, ID: v.BVID, Title: v.Title, Author: v.Owner.Name, Cover: v.Cover, Duration: v.Duration})
@@ -306,6 +319,11 @@ func (a *app) sidePickerResults(c *ui.Context, w float32) {
 }
 
 func (a *app) sidePickerHome(c *ui.Context, m appMode, w float32) {
+	if a.split.picker.section == "历史" {
+		sidePickerHead(c, "历史", "")
+		a.sidePickerGrid(c, "history", a.splitRecent(modeHubSource(m)), w)
+		return
+	}
 	if _, mainPlaying := a.playback(a.mode); mainPlaying && sideable(a.mode) {
 		b := ui.ButtonBase(c.Key("split-pin-main")).Row().Margin(4, 10).Padding(10, 12).Gap(10).Radius(10).AlignItems(ui.Center).
 			FocusRing(false).Background(pal.raised).Border(1, pal.hairline).Label(tl("把主栏的 " + modeTitle(a.mode) + " 放到副栏"))
@@ -345,7 +363,7 @@ func (a *app) sidePickerHome(c *ui.Context, m appMode, w float32) {
 // there while it plays, and the rest take the side's place.
 func (a *app) sideModeSwitcher(c *ui.Context) {
 	side := a.split.side
-	b := ui.ButtonBase(c.Key("split-side-mode")).Row().Height(30).Padding(0, 7, 0, 5).Gap(6).Radius(8).Margin(0, 4, 0, 0).
+	b := ui.ButtonBase(c.Key("split-side-mode")).Row().Height(34).Padding(0, 10, 0, 6).Gap(7).Radius(10).Margin(0, 4, 0, 0).
 		AlignItems(ui.Center).FocusRing(false).Label(tl("副栏模式"))
 	openNow := a.split.menu == sideMenuMode
 	switch {
@@ -356,9 +374,9 @@ func (a *app) sideModeSwitcher(c *ui.Context) {
 	}
 	b.Children(func() {
 		if side != modeNone {
-			ui.Image(c, modeLogo(side)).Size(20, 20)
+			ui.Image(c, modeLogo(side)).Size(22, 22)
 		}
-		ui.Text(c, tl(onOff(side == modeNone, "选择模式", modeTitle(side)))).FontSize(13).FontWeight(700).TextColor(pal.strong).SingleLine()
+		ui.Text(c, tl(onOff(side == modeNone, "选择模式", modeTitle(side)))).FontSize(16).FontWeight(700).TextColor(pal.strong).SingleLine()
 		ui.Icon(c, iconChevronDown).Size(12, 12).TextColor(onOff(openNow || b.Hovered(), pal.text, pal.muted))
 	})
 	if b.Clicked() {

@@ -54,9 +54,3 @@ func TestFourPlatformHongguoStartsDiscoverAndRemembersLayout(t *testing.T) {
 		t.Fatal("layout not restored", restored.hgGridDensity)
 	}
 }
-
-func TestXHSZoomDensities(t *testing.T) {
-	if !(xhsZoom("") > xhsZoom("medium") && xhsZoom("medium") > xhsZoom("compact")) {
-		t.Fatal("density should reduce page zoom")
-	}
-}

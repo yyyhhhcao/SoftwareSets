@@ -99,6 +99,7 @@ func (a *app) pollDMs() {
 			count := a.dmWatch.incoming(chats)
 			if a.mode == modeDouyin && a.dms != nil && a.dms == inbox && a.dms.revision == revision && !a.dms.sending && !a.dms.loading {
 				a.dms.replaceChats(chats)
+				a.refreshDMRead(a.dms)
 			}
 			if count == 0 {
 				return

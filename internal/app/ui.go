@@ -4907,7 +4907,12 @@ func (a *app) chatView(c *ui.Context, d *dms, ch *dy.Chat) {
 			}
 			sender := m.Sender.Name != "" && (i == 0 || ch.Msgs[i-1].Sender.ID != m.Sender.ID)
 			row.Children(func() {
-				if sender {
+				if m.Mine {
+					ui.Column(c).Gap(3).AlignItems(ui.End).Children(func() {
+						a.chatMessage(c, d, m, bg, ink, when)
+						ui.Text(c, tl(onOff(m.Read, "已读", "已发送"))).FontSize(10).TextColor(pal.faint)
+					})
+				} else if sender {
 					ui.Column(c).Gap(4).AlignItems(ui.Start).Children(func() {
 						ui.Text(c, tl(m.Sender.Name)).FontSize(11).TextColor(pal.faint).SingleLine().MaxWidth(250).Margin(0, 4)
 						a.chatMessage(c, d, m, bg, ink, when)

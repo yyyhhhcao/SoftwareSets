@@ -65,7 +65,6 @@ type settings struct {
 	HGNextSeason     *bool         `json:"hgNextSeason,omitempty"`   // nil or true: a season's last episode goes on to the next season's first (#189)
 	HGSourceReader   bool          `json:"hgSourceReader,omitempty"` // Media Engine here rejected 红果's HEVC (#52)
 	HGGridDensity    string        `json:"hgGridDensity,omitempty"`
-	XHSGridDensity   string        `json:"xhsGridDensity,omitempty"`
 	HGDenseGrid      bool          `json:"hgDenseGrid,omitempty"`     // 红果's series grids show smaller cards, more to a screen (#199)
 	ExtPlayer        string        `json:"extPlayer,omitempty"`       // 外部播放器's ID, "" for the first found (#185)
 	ExtPlayerPath    string        `json:"extPlayerPath,omitempty"`   // the player program picked by hand
@@ -240,7 +239,7 @@ func (s settings) equal(other settings) bool {
 		s.AISubAuto == other.AISubAuto &&
 		s.Lang == other.Lang &&
 		s.BiliGridDensity == other.BiliGridDensity &&
-		s.HGGridDensity == other.HGGridDensity && s.XHSGridDensity == other.XHSGridDensity &&
+		s.HGGridDensity == other.HGGridDensity &&
 		s.BiliWatchLayout == other.BiliWatchLayout &&
 		s.BiliSponsor == other.BiliSponsor &&
 		s.BiliSponsorServer == other.BiliSponsorServer &&
@@ -323,7 +322,6 @@ func (a *app) loadSettings(file string) {
 	if s.HGGridDensity == "" && s.HGDenseGrid {
 		a.hgGridDensity = "compact"
 	}
-	a.xhsGridDensity = normalizeBiliGridDensity(s.XHSGridDensity)
 	a.ext.id, a.ext.path, a.ext.args = s.ExtPlayer, s.ExtPlayerPath, s.ExtPlayerArgs
 	setDownloadDir(s.DownloadDir)
 	a.applyThemeSource()
@@ -489,7 +487,6 @@ func (a *app) current() settings {
 		HGSourceReader:   a.hgSourceReader,
 		HGDenseGrid:      a.hgDenseGrid,
 		HGGridDensity:    a.hgGridDensity,
-		XHSGridDensity:   a.xhsGridDensity,
 		ExtPlayer:        a.ext.id,
 		ExtPlayerPath:    a.ext.path,
 		ExtPlayerArgs:    a.ext.args,

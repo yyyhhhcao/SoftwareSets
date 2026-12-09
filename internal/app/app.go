@@ -646,7 +646,6 @@ type app struct {
 	hgNextSeasonOff      bool   // a season's last episode ends there, not on the next season's first (#189)
 	hgSourceReader       bool   // Media Engine here rejected 红果's HEVC: open episodes with Source Reader (#52)
 	hgGridDensity        string
-	xhsGridDensity       string
 	dmWatch              dmWatcher
 	dmUnread             int
 	hgDenseGrid          bool // 红果's series grids show smaller cards, more to a screen (#199)
@@ -725,12 +724,16 @@ type notes struct {
 // show of them that the messages leave out, and what a click plays at once;
 // one asked for and not yet read has no ID.
 type dms struct {
-	revision uint64
-	chats    []dy.Chat
-	open     int
-	loading  bool
-	msg      string
-	works    map[string]dy.Video
+	readBusy   bool
+	readChatID string
+	readIndex  uint64
+	readMsg    string
+	revision   uint64
+	chats      []dy.Chat
+	open       int
+	loading    bool
+	msg        string
+	works      map[string]dy.Video
 
 	// the reply being composed to the open chat
 	buf       ui.TextBuffer
@@ -750,9 +753,11 @@ func (a *app) openChat(d *dms, i int) {
 	}
 	if d.open != i {
 		d.buf.Set("")
+		d.readMsg = ""
 		d.image, d.err, d.picking, d.wantFocus = nil, "", false, true
 	}
 	d.open = i
+	a.refreshDMRead(d)
 	if d.works == nil {
 		d.works = map[string]dy.Video{}
 	}
@@ -788,7 +793,7 @@ func (a *app) playShare(d *dms, s dy.Share) {
 }
 
 // openDMs shows the direct messages, in the place of the comments and the
-// notifications; reading them marks nothing read.
+// notifications. Opening the list alone does not mark any conversation read.
 func (a *app) openDMs() {
 	a.sheet, a.notes = nil, nil
 	a.dmUnread = 0
@@ -817,6 +822,7 @@ func (a *app) refreshDMs(d *dms) {
 				return
 			}
 			d.replaceChats(chats)
+			a.refreshDMRead(d)
 		})
 	}()
 }

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -38,12 +39,17 @@ func (c *Client) imSend(req []byte) ([]byte, error) {
 // the web page's own sends. Sending the same body from Go with the session's
 // cookies risks the login, which Douyin logs out on unsigned writes.
 func (c *Client) imSendViaWeb(req []byte) ([]byte, error) {
+	return c.imPostViaWeb("/v1/message/send", req)
+}
+
+func (c *Client) imPostViaWeb(path string, req []byte) ([]byte, error) {
+	endpoint, _ := json.Marshal("https://imapi.douyin.com" + path)
 	args, _ := json.Marshal(base64.StdEncoding.EncodeToString(req))
 	js := `const b64 = ` + string(args) + `;
 const bin = atob(b64);
 const body = new Uint8Array(bin.length);
 for (let i = 0; i < bin.length; i++) body[i] = bin.charCodeAt(i);
-const r = await fetch("https://imapi.douyin.com/v1/message/send", {
+const r = await fetch(` + string(endpoint) + `, {
   method: "POST",
   credentials: "include",
   headers: { "Content-Type": "application/x-protobuf", "Accept": "application/x-protobuf" },
@@ -240,8 +246,8 @@ func (c *Client) sendDM(ch *Chat, content string, msgType int) (Message, error) 
 			}
 			return Message{}, fmt.Errorf("发送失败（状态 %d）", status)
 		}
-		_ = serverID
-		return Message{Time: c.now()}, nil
+		id, _ := strconv.ParseUint(serverID, 10, 64)
+		return Message{Time: c.now(), ServerID: id}, nil
 	}
 	return Message{}, errors.New("发送失败：凭证已过期")
 }

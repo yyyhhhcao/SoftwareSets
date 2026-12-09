@@ -101,6 +101,9 @@ func (a *app) dmComposer(c *ui.Context, d *dms, i int) {
 			}
 		})
 
+		if d.readMsg != "" {
+			ui.Text(c, tl(d.readMsg)).FontSize(11).TextColor(pal.faint)
+		}
 		switch {
 		case charCount > dy.MaxDMMessageChars:
 			ui.Text(c, tl(fmt.Sprintf("私信最多 %d 字，当前 %d 字", dy.MaxDMMessageChars, charCount))).FontSize(11).TextColor(commentLinkColor)
