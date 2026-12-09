@@ -159,7 +159,7 @@ func TestWebDAVJianguoyunRootBacksUpIntoAFolder(t *testing.T) {
 	}
 	dav.mu.Lock()
 	defer dav.mu.Unlock()
-	if _, ok := dav.files["/dav/MyDouyin/"+webdavBackupName]; !ok || len(dav.files) != 1 {
+	if _, ok := dav.files["/dav/MyEnjoy/"+webdavBackupName]; !ok || len(dav.files) != 1 {
 		t.Fatalf("files on the server: %v", slices.Collect(maps.Keys(dav.files)))
 	}
 }
@@ -201,7 +201,7 @@ func TestWebDAVBackupIntoACustomFolder(t *testing.T) {
 	}
 	dav.mu.Lock()
 	defer dav.mu.Unlock()
-	if !slices.Contains(dav.methods, "MKCOL /dav/mydouyin/") || !dav.dirs["/dav/mydouyin/home/"] || dav.dirs["/dav/MyDouyin/"] {
+	if !slices.Contains(dav.methods, "MKCOL /dav/mydouyin/") || !dav.dirs["/dav/mydouyin/home/"] || dav.dirs["/dav/MyEnjoy/"] {
 		t.Fatalf("folders made: %v", dav.methods)
 	}
 
@@ -256,7 +256,7 @@ func TestSettingsBackupThroughWebDAV(t *testing.T) {
 		"hgSignerToken":"from-token","proxyUrl":"http://127.0.0.1:7890","companion":true,
 		"extPlayer":"custom","extPlayerPath":"/Users/from/mpv","extPlayerArgs":"--fs",
 		"aiSub":{"baseUrl":"https://asr.example","apiKey":"sk-from","model":"whisper"}}`)
-	from.backup.dav = webdavConfig{URL: srv.URL + "/dav/MyDouyin", User: "me", Password: "dav-pass"}
+	from.backup.dav = webdavConfig{URL: srv.URL + "/dav/MyEnjoy", User: "me", Password: "dav-pass"}
 	if err := from.saveWebDAV(); err != nil {
 		t.Fatal(err)
 	}
@@ -275,8 +275,8 @@ func TestSettingsBackupThroughWebDAV(t *testing.T) {
 		t.Fatal(err)
 	}
 	dav.mu.Lock()
-	made := slices.Contains(dav.methods, "MKCOL /dav/MyDouyin/")
-	uploaded := string(dav.files["/dav/MyDouyin/"+webdavBackupName])
+	made := slices.Contains(dav.methods, "MKCOL /dav/MyEnjoy/")
+	uploaded := string(dav.files["/dav/MyEnjoy/"+webdavBackupName])
 	dav.mu.Unlock()
 	if !made || uploaded == "" {
 		t.Fatalf("the folder was not made or the backup not put: %v", dav.methods)
@@ -320,7 +320,7 @@ func TestSettingsBackupThroughWebDAV(t *testing.T) {
 		}
 	}
 
-	wrong := davClient{cfg: webdavConfig{URL: srv.URL + "/dav/MyDouyin/", User: "me", Password: "nope"}, http: srv.Client()}
+	wrong := davClient{cfg: webdavConfig{URL: srv.URL + "/dav/MyEnjoy/", User: "me", Password: "nope"}, http: srv.Client()}
 	if err := wrong.upload(ctx, data); err == nil || !strings.Contains(err.Error(), "用户名或密码不对") {
 		t.Fatalf("wrong password: %v", err)
 	}
@@ -369,7 +369,7 @@ func TestWebDAVFanqieBackupRestoreMergeAnd404Compat(t *testing.T) {
 		initCalls++
 		return newOfflineFQService(cfg)
 	}
-	plain.backup.dav = webdavConfig{URL: srv.URL + "/dav/MyDouyin", User: "me", Password: "dav-pass"}
+	plain.backup.dav = webdavConfig{URL: srv.URL + "/dav/MyEnjoy", User: "me", Password: "dav-pass"}
 	d := davClient{cfg: plain.backup.dav, http: srv.Client()}
 
 	plainBundle, err := plain.webdavBackupBundle(time.Now())
@@ -457,7 +457,7 @@ func TestWebDAVFanqieBackupRestoreMergeAnd404Compat(t *testing.T) {
 	}
 	dav.mu.Lock()
 	for _, name := range []string{webdavBackupName, webdavFQShelfName, webdavFQSourcesName} {
-		if _, ok := dav.files["/dav/MyDouyin/"+name]; !ok {
+		if _, ok := dav.files["/dav/MyEnjoy/"+name]; !ok {
 			t.Fatalf("missing uploaded file %s: %v", name, slices.Collect(maps.Keys(dav.files)))
 		}
 	}

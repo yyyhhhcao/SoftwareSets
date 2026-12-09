@@ -1690,7 +1690,7 @@ func (a *app) setPip(on bool) {
 		return
 	}
 	a.pip = mygo.NewWindow(mygo.WindowOptions{
-		Title:           tl("MyDouyin 小窗"),
+		Title:           tl("MyEnjoy 小窗"),
 		Width:           480,
 		Height:          270,
 		MinWidth:        240,
@@ -4547,7 +4547,7 @@ func Run() error {
 		}
 	})
 	mygo.App.WhenReady(func() {
-		// mygo.App.Run points SetCrashOutput at PathLogs/crash.log (MyDouyin/logs);
+		// mygo.App.Run points SetCrashOutput at PathLogs/crash.log (MyEnjoy/logs);
 		// restore Douyin/logs/crash.log so crashes and diagnostics stay together.
 		setCrashLog(logDir())
 		a.win = mygo.NewWindow(mygo.WindowOptions{

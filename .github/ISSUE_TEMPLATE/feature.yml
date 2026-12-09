@@ -20,15 +20,11 @@ body:
     attributes:
       label: 涉及的模式
       options:
-        - 抖音（MyDouyin）
-        - 红果短剧（MyHongguo）
-        - TikTok（MyTikTok）
-        - 哔哩哔哩（MyBili）
-        - YouTube（MyYouTube）
-        - 人人视频（MyRenren）
-        - 影视（MyTV / TVBox）
-        - 番茄小说（MyFanqie）
-        - 不分模式（窗口、设置、更新、快捷键等）
+        - 抖音
+        - 哔哩哔哩
+        - 红果
+        - 小红书
+        - 不分模式（窗口、设置、快捷键等）
     validations:
       required: true
   - type: textarea

@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 先看常见问题（FAQ）
-    url: https://github.com/margbug01/MyDouyin#常见问题faq
-    about: HEVC 扩展、代理、登录、数据保存位置等常见问题，这里多半已有答案。
+  - name: 阅读项目说明
+    url: https://github.com/yyyhhhcao/SoftwareSets
+    about: 请先查看项目 README 中的运行和数据说明。

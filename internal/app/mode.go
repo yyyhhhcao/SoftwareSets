@@ -23,7 +23,7 @@ import (
 // appMode selects which top-level product surface is active in the window.
 type appMode uint8
 
-// modeTikTok shows TikTok on MyDouyin's short-video surface: the same pages
+// modeTikTok shows TikTok on MyEnjoy's short-video surface: the same pages
 // and player, with TikTok's state swapped in (swapVideoState).
 const (
 	modeDouyin appMode = iota
@@ -165,7 +165,7 @@ func (a *app) hgConfig() hg.Config {
 
 // ensureHG lazily creates the MyHongguo service and its stores on first entry
 // into MyHongguo mode, or for a timed check of reservations still to come
-// (hgReleaseTick). Staying in MyDouyin mode without them never calls this.
+// (hgReleaseTick). Staying in MyEnjoy mode without them never calls this.
 func (a *app) ensureHG() *hgApp {
 	if a.hg != nil {
 		return a.hg
@@ -656,7 +656,7 @@ func (a *app) fqClose() {
 	a.fq = nil
 }
 
-// switchMode transitions cleanly between MyDouyin, MyHongguo, MyTikTok, MyBili,
+// switchMode transitions cleanly between MyEnjoy, MyHongguo, MyTikTok, MyBili,
 // MyYouTube, and MyRenren, releasing active media from the outgoing mode and
 // lazily initializing the target mode.
 func (a *app) switchMode(next appMode) {

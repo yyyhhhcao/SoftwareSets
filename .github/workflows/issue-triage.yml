@@ -35,15 +35,10 @@ jobs:
               "platform:windows": { color: "0078d4", description: "Windows 桌面端" },
               "platform:macos": { color: "1d1d1f", description: "macOS 桌面端" },
               "platform:linux": { color: "fcc624", description: "Linux 桌面端" },
-              "platform:android-tv": { color: "3ddc84", description: "Android TV / 平板端" },
               "mode:douyin": { color: "fe2c55", description: "抖音模式" },
               "mode:hongguo": { color: "ff5722", description: "红果短剧模式" },
-              "mode:tiktok": { color: "25f4ee", description: "TikTok 模式" },
               "mode:bili": { color: "fb7299", description: "哔哩哔哩模式" },
-              "mode:youtube": { color: "ff0000", description: "YouTube 模式" },
-              "mode:renren": { color: "1e88e5", description: "人人视频模式" },
-              "mode:mytv": { color: "7c4dff", description: "影视 / TVBox 模式" },
-              "mode:fanqie": { color: "ff6b35", description: "番茄小说模式" },
+              "mode:xiaohongshu": { color: "ff2442", description: "小红书模式" },
             };
 
             function parseSections(md) {
@@ -78,28 +73,23 @@ jobs:
             if (/Windows/i.test(sysField)) toAdd.add("platform:windows");
             if (/macOS/i.test(sysField)) toAdd.add("platform:macos");
             if (/Linux/i.test(sysField)) toAdd.add("platform:linux");
-            if (/Android\s*TV|电视版|安卓\s*TV|平板/i.test(sysField)) toAdd.add("platform:android-tv");
 
             const modeField = `${sections["出问题的模式"] || ""} ${sections["涉及的模式"] || ""} ${title}`;
-            if (/抖音|MyDouyin/i.test(modeField)) toAdd.add("mode:douyin");
+            if (/抖音|MyEnjoy/i.test(modeField)) toAdd.add("mode:douyin");
             if (/红果|MyHongguo/i.test(modeField)) toAdd.add("mode:hongguo");
-            if (/TikTok/i.test(modeField)) toAdd.add("mode:tiktok");
             if (/哔哩|B站|Bili/i.test(modeField)) toAdd.add("mode:bili");
-            if (/YouTube/i.test(modeField)) toAdd.add("mode:youtube");
-            if (/人人|MyRenren/i.test(modeField)) toAdd.add("mode:renren");
-            if (/MyTV|TVBox|影视/i.test(modeField)) toAdd.add("mode:mytv");
-            if (/番茄|MyFanqie/i.test(modeField)) toAdd.add("mode:fanqie");
+            if (/小红书|Xiaohongshu/i.test(modeField)) toAdd.add("mode:xiaohongshu");
 
             const missing = [];
             const compactTitle = title.replace(/\s+/g, "");
-            if (compactTitle.length < 4 || /^(bug|mytv|douyin|help|问题|报错)$/i.test(compactTitle)) {
+            if (compactTitle.length < 4 || /^(bug|douyin|help|问题|报错)$/i.test(compactTitle)) {
               missing.push("标题过于简略（请直接概括具体现象或建议）");
             }
 
             const isCollaborator = ["OWNER", "MEMBER", "COLLABORATOR"].includes(issue.author_association);
             if (!isCollaborator) {
               if (existingLabels.has("bug")) {
-                if (!isFilled(sections["应用版本"], 3)) missing.push("`应用版本`（在「设置 → 更新」页最上方查看）");
+                if (!isFilled(sections["应用版本"], 3)) missing.push("`应用版本`（在「设置 → 通用」页查看）");
                 if (!isFilled(sections["复现步骤"], 6)) missing.push("`复现步骤`（从打开应用开始一步步写明如何触发）");
                 if (!isFilled(sections["实际发生了什么"], 4)) missing.push("`实际发生了什么`（报错原文请直接粘贴文字）");
               } else if (existingLabels.has("enhancement")) {

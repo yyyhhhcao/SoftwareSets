@@ -97,7 +97,7 @@ func TestLogShownOnce(t *testing.T) {
 	}
 }
 
-// mygo.App.Run calls debug.SetCrashOutput for MyDouyin/logs/crash.log after
+// mygo.App.Run calls debug.SetCrashOutput for MyEnjoy/logs/crash.log after
 // startLog ran; calling setCrashLog again in WhenReady restores Douyin/logs/crash.log.
 func TestCrashLogRestoredAfterOverwrite(t *testing.T) {
 	if os.Getenv("DIAG_CRASH_RESTORE_CHILD") != "" {

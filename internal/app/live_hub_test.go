@@ -879,7 +879,7 @@ func TestMyLiveWebDAVFollowsRoundTrip(t *testing.T) {
 
 	// Source machine writes live-follows.json and uploads WebDAV bundle.
 	src := settingsApp(t, `{"autoNext":true}`)
-	src.backup.dav = webdavConfig{URL: srv.URL + "/dav/MyDouyin", User: "me", Password: "dav-pass"}
+	src.backup.dav = webdavConfig{URL: srv.URL + "/dav/MyEnjoy", User: "me", Password: "dav-pass"}
 	srcStore, err := livepkg.NewFollowStore(src.liveFollowsPath())
 	if err != nil {
 		t.Fatal(err)
@@ -906,7 +906,7 @@ func TestMyLiveWebDAVFollowsRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	dav.mu.Lock()
-	_, uploaded := dav.files["/dav/MyDouyin/"+webdavLiveFollowsName]
+	_, uploaded := dav.files["/dav/MyEnjoy/"+webdavLiveFollowsName]
 	dav.mu.Unlock()
 	if !uploaded {
 		t.Fatalf("WebDAV server missing %s", webdavLiveFollowsName)

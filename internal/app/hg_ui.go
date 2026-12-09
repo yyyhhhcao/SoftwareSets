@@ -89,7 +89,7 @@ func (a *app) hgInitErrorView(c *ui.Context, h *hgApp) {
 	})
 }
 
-// hgDock mirrors MyDouyin's floating glass left dock with 5 Hongguo roots.
+// hgDock mirrors MyEnjoy's floating glass left dock with 5 Hongguo roots.
 func (a *app) hgDock(c *ui.Context, h *hgApp, winH float32) {
 	type hgDockItem struct {
 		key   string
@@ -130,7 +130,7 @@ func (a *app) hgDock(c *ui.Context, h *hgApp, winH float32) {
 	})
 }
 
-// hgTopBar matches MyDouyin's topBar geometry: brand switcher or back+title on
+// hgTopBar matches MyEnjoy's topBar geometry: brand switcher or back+title on
 // the left, centered search pill in the middle, DragWindow on empty space.
 func (a *app) hgTopBar(c *ui.Context, h *hgApp) {
 	ui.Row(c.Key("hg-topbar")).Height(topBarHeight).Padding(0, 8, 0, brandBarLeft()).Gap(4).AlignItems(ui.Center).DragWindow().Children(func() {

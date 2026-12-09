@@ -195,7 +195,7 @@ func (a *app) biliView(c *ui.Context) {
 	})
 }
 
-// biliDock mirrors MyDouyin / MyHongguo's floating glass left dock for MyBili's
+// biliDock mirrors MyEnjoy / MyHongguo's floating glass left dock for MyBili's
 // primary roots (首页 / 动态 / 热门 / 排行榜 / 番剧 / 直播 / 我的).
 func (a *app) biliDock(c *ui.Context, b *biliApp, winH float32) {
 	type biliDockItem struct {
@@ -228,7 +228,7 @@ func (a *app) biliDock(c *ui.Context, b *biliApp, winH float32) {
 	})
 }
 
-// biliTopBar matches MyDouyin / MyHongguo's clean top bar geometry: brand
+// biliTopBar matches MyEnjoy / MyHongguo's clean top bar geometry: brand
 // switcher or back+title on the left, centered Bilibili search bar in the
 // middle, DragWindow on empty space, and shared topRight controls on the right.
 func (a *app) biliTopBar(c *ui.Context, b *biliApp) {

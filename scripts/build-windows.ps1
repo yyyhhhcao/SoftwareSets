@@ -16,7 +16,7 @@ $OutDir = [IO.Path]::GetFullPath($OutDir)
 $outExisted = Test-Path $OutDir
 $succeeded = $false
 $tempRoot = Join-Path $env:LOCALAPPDATA "Alma Go/temp/$(Get-Date -Format yyyy-MM-dd)"
-$work = Join-Path $tempRoot "mydouyin-build-$([Guid]::NewGuid().ToString('N'))"
+$work = Join-Path $tempRoot "myenjoy-build-$([Guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $oldProxy = @($env:HTTP_PROXY, $env:HTTPS_PROXY, $env:ALL_PROXY)
 try {

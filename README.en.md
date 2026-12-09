@@ -1,6 +1,6 @@
-# MyDouyin
+# MyEnjoy
 
-MyDouyin is an original desktop application that brings **Douyin, Bilibili, Hongguo, and Xiaohongshu** into one window. Its launch icon is a transparent gift box.
+MyEnjoy is an original desktop application that brings **Douyin, Bilibili, Hongguo, and Xiaohongshu** into one window. Its launch icon is a transparent gift box.
 
 ## Features
 
@@ -25,7 +25,7 @@ go test -short . ./internal/...
 go tool mygo build -platform darwin/arm64 -skip-dmg -skip-notarize -o build.noindex
 ```
 
-The macOS app is created at `build.noindex/darwin-arm64/MyDouyin.app`.
+The macOS app is created at `build.noindex/darwin-arm64/MyEnjoy.app`.
 
 For local Douyin direct-message access in a browser, start the app with `MYDOUYIN_DM_PORT=8766` and open the private link printed in the log. The page listens only on `127.0.0.1` and requires the desktop app to keep running.
 

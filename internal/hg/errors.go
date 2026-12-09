@@ -153,7 +153,7 @@ func ClassifyError(err error) ErrorInfo {
 	case isMF && mf.appRepositoryUnreadable():
 		return ErrorInfo{
 			Kind:      ErrKindCodecUnsupported,
-			Message:   fmt.Sprintf("Windows 读不出 HEVC 视频扩展的注册信息（%#x）。请到 设置 › 应用 › HEVC 视频扩展 › 高级选项 点「修复」或「重置」后重启 MyDouyin；不行再卸载重装扩展，或以管理员身份运行 sfc /scannow", mf.hr),
+			Message:   fmt.Sprintf("Windows 读不出 HEVC 视频扩展的注册信息（%#x）。请到 设置 › 应用 › HEVC 视频扩展 › 高级选项 点「修复」或「重置」后重启 MyEnjoy；不行再卸载重装扩展，或以管理员身份运行 sfc /scannow", mf.hr),
 			Retryable: true,
 		}
 	case isMF && (mf.code == mfErrAborted || mf.code == mfErrNetwork), isNoPictureStall(err):

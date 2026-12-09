@@ -18,7 +18,7 @@ import (
 	"douyin/internal/yt"
 )
 
-// 客厅伴侣服务: the desktop serves paired MyDouyin TVs on the LAN (package
+// 客厅伴侣服务: the desktop serves paired MyEnjoy TVs on the LAN (package
 // companion): its config and sign-ins, the watch history, its YouTube
 // signer, its Douyin and TikTok pages, and its TVBox engine. Off by default.
 type companionSvc struct {
@@ -281,7 +281,7 @@ func fmtClock(d time.Duration) string {
 
 // companionRows are the settings' rows of 客厅伴侣服务.
 func (a *app) companionRows(c *ui.Context, row func(label, note string, control func())) {
-	row("客厅伴侣服务", "让同一局域网的 MyDouyin 电视版同步这台电脑的订阅、登录和观看记录，并代算 YouTube、抖音、TikTok 签名", func() {
+	row("客厅伴侣服务", "让同一局域网的 MyEnjoy 电视版同步这台电脑的订阅、登录和观看记录，并代算 YouTube、抖音、TikTok 签名", func() {
 		on := a.comp.on
 		if ui.Switch(c.Key("companion"), &on).Label(tl("客厅伴侣服务开关")).Changed() {
 			a.setCompanion(on, true)

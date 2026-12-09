@@ -234,7 +234,7 @@ func (a *app) makeTray() bool {
 	if a.tray != nil {
 		return true
 	}
-	tray, err := mygo.NewTray(mygo.TrayOptions{Icon: trayPNG, ToolTip: "MyDouyin"})
+	tray, err := mygo.NewTray(mygo.TrayOptions{Icon: trayPNG, ToolTip: "MyEnjoy"})
 	if err != nil {
 		log.Printf("douyin: tray: %v", err)
 		return false
@@ -243,7 +243,7 @@ func (a *app) makeTray() bool {
 	tray.OnClick(a.showFromTray)
 	tray.OnRightClick(func() {
 		tray.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
-			{Label: tl("打开 MyDouyin"), Click: func(*mygo.MenuItem, *mygo.Window) { a.showFromTray() }},
+			{Label: tl("打开 MyEnjoy"), Click: func(*mygo.MenuItem, *mygo.Window) { a.showFromTray() }},
 			mygo.Separator(),
 			{Label: tl("退出"), Click: func(*mygo.MenuItem, *mygo.Window) { a.quit() }},
 		}))

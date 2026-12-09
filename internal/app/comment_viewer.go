@@ -312,7 +312,7 @@ func (a *app) pictureData(rawURL string, data []byte) transfer.Data {
 // as a file, which keeps an animation's frames. Its files are in the
 // temporary directory, where ones a day old are removed as new ones come.
 func (a *app) pictureFile(rawURL string, data []byte, ext string) string {
-	dir := filepath.Join(os.TempDir(), "MyDouyin-copy")
+	dir := filepath.Join(os.TempDir(), "MyEnjoy-copy")
 	sum := sha256.Sum256([]byte(rawURL))
 	path := filepath.Join(dir, hex.EncodeToString(sum[:8])+ext)
 	if fi, err := os.Stat(path); err == nil && fi.Size() == int64(len(data)) {

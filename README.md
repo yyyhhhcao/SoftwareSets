@@ -1,6 +1,6 @@
-# MyDouyin
+# MyEnjoy
 
-MyDouyin 是原创开发的桌面软件，在同一个窗口中提供 **抖音、哔哩哔哩、红果、小红书** 四个平台。应用启动图标为透明背景的礼物盒。
+MyEnjoy 是原创开发的桌面软件，在同一个窗口中提供 **抖音、哔哩哔哩、红果、小红书** 四个平台。应用启动图标为透明背景的礼物盒。
 
 ## 功能
 
@@ -35,7 +35,7 @@ go test -short . ./internal/...
 go tool mygo build -platform darwin/arm64 -skip-dmg -skip-notarize -o build.noindex
 ```
 
-应用包位于 `build.noindex/darwin-arm64/MyDouyin.app`。
+应用包位于 `build.noindex/darwin-arm64/MyEnjoy.app`。
 
 如需在本机浏览器访问抖音私信，启动时设置 `MYDOUYIN_DM_PORT=8766`，然后打开日志中的私信链接。该页面仅监听 `127.0.0.1`，且需要桌面应用保持运行。
 

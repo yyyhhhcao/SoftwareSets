@@ -27,7 +27,7 @@ import (
 
 // A settings backup (#189) is settings.json in an envelope that says what it
 // is, so 导入设置 and 从云端恢复 refuse any other file and a newer format.
-// MyDouyin on Windows, macOS and Linux writes and reads the same one.
+// MyEnjoy on Windows, macOS and Linux writes and reads the same one.
 const (
 	settingsBackupFormat  = "mydouyin-settings"
 	settingsBackupVersion = 1
@@ -115,10 +115,10 @@ func (a *app) settingsBackupJSON(now time.Time) ([]byte, error) {
 func parseSettingsBackup(b []byte) (backupFile, settings, error) {
 	var bk backupFile
 	if err := json.Unmarshal(b, &bk); err != nil || bk.Format != settingsBackupFormat || bk.Version < 1 {
-		return bk, settings{}, errors.New("这不是 MyDouyin 的设置备份")
+		return bk, settings{}, errors.New("这不是 MyEnjoy 的设置备份")
 	}
 	if bk.Version > settingsBackupVersion {
-		return bk, settings{}, errors.New("备份来自更新版本的 MyDouyin，请先更新再恢复")
+		return bk, settings{}, errors.New("备份来自更新版本的 MyEnjoy，请先更新再恢复")
 	}
 	s := defaultSettings
 	if len(bk.Settings) == 0 || string(bk.Settings) == "null" || json.Unmarshal(bk.Settings, &s) != nil {
@@ -155,7 +155,7 @@ func (a *app) restoreSettings(b []byte) (backupFile, error) {
 // kept in a file of its own, readable by this user only, and never in
 // settings.json, so no backup carries it.
 type webdavConfig struct {
-	URL string `json:"url"` // the folder, as https://dav.jianguoyun.com/dav/MyDouyin/
+	URL string `json:"url"` // the folder, as https://dav.jianguoyun.com/dav/MyEnjoy/
 	// Dir is a folder under URL, as home or mydouyin/office, so each
 	// computer can keep its own backup (#292); "" backs up into URL itself.
 	Dir           string `json:"dir,omitempty"`
@@ -244,7 +244,7 @@ func (d davClient) folder() (*url.URL, []string, error) {
 	// no file: a PUT there is 404 ObjectNotFound (#214). A Dir names the
 	// folder itself.
 	if len(segs) == 0 && strings.EqualFold(u.Hostname(), "dav.jianguoyun.com") && u.EscapedPath() == "/dav/" {
-		u.Path, u.RawPath = "/dav/MyDouyin/", ""
+		u.Path, u.RawPath = "/dav/MyEnjoy/", ""
 	}
 	return u, segs, nil
 }
@@ -394,7 +394,7 @@ func (d davClient) put(ctx context.Context, u *url.URL, data []byte) error {
 	case http.StatusOK, http.StatusCreated, http.StatusNoContent:
 		return nil
 	case http.StatusNotFound: // the folder is there: it is one that takes no file
-		return errors.New("WebDAV 这个文件夹放不进文件，请填它下面的子文件夹，如 …/MyDouyin/")
+		return errors.New("WebDAV 这个文件夹放不进文件，请填它下面的子文件夹，如 …/MyEnjoy/")
 	}
 	return davError("上传", resp.StatusCode)
 }
@@ -731,7 +731,7 @@ func restoredNote(bk backupFile) string {
 	return fmt.Sprintf("（备份于 %s，来自 %s）", bk.ExportedAt.Local().Format("2006-01-02 15:04"), bk.Platform)
 }
 
-var backupFilters = []mygo.FileFilter{{Name: "MyDouyin 设置备份", Extensions: []string{"json"}}}
+var backupFilters = []mygo.FileFilter{{Name: "MyEnjoy 设置备份", Extensions: []string{"json"}}}
 
 func (a *app) exportSettings() {
 	now := time.Now()
@@ -745,7 +745,7 @@ func (a *app) exportSettings() {
 		dest, err := mygo.Dialog.Save(mygo.SaveDialogOptions{
 			Parent:      win,
 			Title:       tl("导出设置"),
-			DefaultPath: "MyDouyin-设置备份-" + now.Format("20060102-1504") + ".json",
+			DefaultPath: "MyEnjoy-设置备份-" + now.Format("20060102-1504") + ".json",
 			Filters:     backupFilters,
 		})
 		if err == nil && dest != "" {
@@ -908,7 +908,7 @@ func (a *app) backupInlineRows(c *ui.Context, row func(string, string, func()), 
 	segs, _ := davDirSegments(b.dav.Dir)
 	davPill := onOff(davReady, "已配置", "未配置")
 	disclosure("webdav", "WebDAV 云同步", "通过坚果云等网盘在多台电脑间同步设置", davPill, davReady, &a.settingsDAVOpen, func() {
-		row("地址", "网盘里的文件夹，如坚果云 https://dav.jianguoyun.com/dav/MyDouyin/", func() {
+		row("地址", "网盘里的文件夹，如坚果云 https://dav.jianguoyun.com/dav/MyEnjoy/", func() {
 			input("davURL", &b.urlBox, &b.dav.URL, "https://...", "WebDAV 地址", false)
 		})
 		row("目录", "地址下的子文件夹，如 home、mydouyin/office，每台设备各存一份；留空就存在地址里", func() {

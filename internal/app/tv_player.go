@@ -2487,7 +2487,7 @@ func (a *app) tvCastMenu(c *ui.Context, tp *tvPlayer) {
 		case len(devs) == 0:
 			ui.Text(c, tl("没有发现可投屏的设备，确认电视和电脑在同一局域网")).FontSize(12).TextColor(vid.faint).MaxLines(3).Padding(6, 8)
 		}
-		if srv := a.comp.srv; srv != nil && srv.Online() > 0 && choice(c.Key("tv-handoff"), "发送到客厅 MyDouyin TV", false).Clicked() {
+		if srv := a.comp.srv; srv != nil && srv.Online() > 0 && choice(c.Key("tv-handoff"), "发送到客厅 MyEnjoy TV", false).Clicked() {
 			tp.castOpen = false
 			a.tvSendToLivingRoom(tp, srv.Handoff)
 		}
