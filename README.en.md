@@ -19,6 +19,8 @@ Each platform's session is stored locally and restored when possible. An expired
 
 On macOS 13 or later, download the [MyEnjoy 0.0.1 universal DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.1/myenjoy-0.0.1.dmg) for Apple Silicon and Intel Macs. Open the DMG and drag MyEnjoy.app to Applications. This release is not notarized by Apple, so macOS may require you to allow it in Security settings on first launch.
 
+For 64-bit Windows 10 or 11, download the standalone [MyEnjoy 0.0.1 EXE](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.1/MyEnjoy-0.0.1-windows-x64.exe). It is unsigned, so Windows may display a security warning. It has not yet been launched on a Windows machine for verification.
+
 Go 1.27.3 or later is required.
 
 ```sh

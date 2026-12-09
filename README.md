@@ -25,6 +25,8 @@ MyEnjoy 是原创开发的桌面软件，在同一个窗口中提供 **抖音、
 
 macOS 13 或更新版本可下载 [MyEnjoy 0.0.1 通用版 DMG](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.1/myenjoy-0.0.1.dmg)，同时支持 Apple Silicon 和 Intel。打开 DMG 后将 MyEnjoy.app 拖入“应用程序”。此版本未经过 Apple 公证，首次打开可能需要在系统安全设置中手动允许。
 
+Windows 10/11 64 位可下载 [MyEnjoy 0.0.1 EXE](https://github.com/yyyhhhcao/SoftwareSets/releases/download/v0.0.1/MyEnjoy-0.0.1-windows-x64.exe)，单文件运行。此文件未经代码签名，首次打开可能出现安全提示；Windows 真机启动尚未验证。
+
 需要 Go 1.27.3 或更新版本。在项目根目录执行：
 
 ```sh
