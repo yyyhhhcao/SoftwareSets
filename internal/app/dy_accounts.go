@@ -56,6 +56,7 @@ func (a *app) enterSession(session string) {
 // lists and follows, the state of its videos, and the lists loaded for it,
 // which load anew for the next.
 func (a *app) resetAccount() {
+	a.closeDouyinCreator()
 	a.acctGen++
 	a.signedIn = false
 	if !a.isTikTok() && len(a.pages) > 0 {

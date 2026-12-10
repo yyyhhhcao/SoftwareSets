@@ -19,6 +19,17 @@ type xhsApp struct {
 	err  string
 }
 
+// Keep WebKit identifiable as Safari for the creator site's browser gate.
+// Windows retains WebView2's real Chromium/Edge UA (safariUA is empty there).
+// This does not emulate APIs or bypass the creator site's capability checks.
+func xhsPageOptions() mygo.PageOptions {
+	return mygo.PageOptions{
+		Session:         mygo.DefaultSession(),
+		UserAgentSuffix: safariUA,
+		PreloadScript:   embeddedNavigationScript + "\n" + xhsTabletScript,
+	}
+}
+
 func (a *app) ensureXHS() *xhsApp {
 	if a.xhs == nil {
 		a.xhs = &xhsApp{}
@@ -37,9 +48,7 @@ func (a *app) ensureXHS() *xhsApp {
 	}
 	// Reuse the default persistent store so an existing Xiaohongshu login
 	// survives both mode switches and app restarts.
-	view, err := a.win.NewWebView(mygo.WebViewOptions{URL: "about:blank", Page: mygo.PageOptions{
-		Session: mygo.DefaultSession(), PreloadScript: embeddedNavigationScript + "\n" + xhsTabletScript,
-	}})
+	view, err := a.win.NewWebView(mygo.WebViewOptions{URL: "about:blank", Page: xhsPageOptions()})
 	if err != nil {
 		x.err = err.Error()
 		return x

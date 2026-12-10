@@ -901,6 +901,9 @@ func (a *app) cycleMode() {
 // suspendMode lets m's players and streams go as it leaves the window,
 // keeping where each got to for when it comes back.
 func (a *app) suspendMode(m appMode) {
+	if m == modeDouyin {
+		a.suspendDouyinCreator()
+	}
 	switch m {
 	case modeDouyin, modeTikTok:
 		if len(a.pages) > 0 {
@@ -952,6 +955,9 @@ func (a *app) suspendMode(m appMode) {
 // enterMode makes m ready to show: its service made once, what it shows
 // loaded, its player opened again where it was left.
 func (a *app) enterMode(m appMode) {
+	if m == modeDouyin && a.dyCreator.open {
+		a.ensureDouyinCreator()
+	}
 	switch m {
 	case modeHongguo:
 		a.ensureHG()

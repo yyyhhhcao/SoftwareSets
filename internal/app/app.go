@@ -609,6 +609,7 @@ type app struct {
 	bili          *biliApp
 	xhs           *xhsApp
 	customWeb     *customWebApp
+	dyCreator     douyinCreator
 	yt            *ytApp
 	ytWeb         ytWeb
 	rr            *rrApp
@@ -2518,6 +2519,10 @@ func (a *app) moreComments(sh *sheet) {
 // escape leaves a chat for the inbox, closes what is open beside the page,
 // or else the page on top.
 func (a *app) escape() {
+	if a.mode == modeDouyin && a.dyCreator.open && !a.brandMenuOpen {
+		a.hideDouyinCreator()
+		return
+	}
 	if a.hubUI.open {
 		a.hubUI.open = false
 		return
@@ -4627,6 +4632,7 @@ func Run() error {
 			a.biliClose()
 			a.xhsClose()
 			a.customWebClose()
+			a.closeDouyinCreator()
 			a.ytClose()
 			a.rrClose()
 			a.tvClose()

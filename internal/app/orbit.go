@@ -945,6 +945,9 @@ func (a *app) topRight(c *ui.Context) {
 		}
 		if a.isShortVideo() {
 			if !a.isTikTok() {
+				if ui.Button(c.Key("dy-creator-open"), tl("投稿")).Clicked() {
+					a.openDouyinCreator()
+				}
 				if iconButton(c.Key("dm"), iconChat, 16, onOff(a.dms != nil || a.dmUnread > 0, pal.accent, pal.muted), onOff(a.dms != nil, "收起私信", "私信")).Clicked() {
 					if a.dms != nil {
 						a.dms = nil

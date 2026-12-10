@@ -2,10 +2,12 @@ package app
 
 import (
 	"math"
+	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/dop251/goja"
+	"github.com/egoist/mygo"
 )
 
 func TestXHSTabletMasonry(t *testing.T) {
@@ -64,10 +66,42 @@ var document = {getElementById: function() { return null; }};` + script)
 }
 
 func TestXHSTabletDoesNotTouchOtherOrigins(t *testing.T) {
+	for _, host := range []string{"passport.xiaohongshu.com", "creator.xiaohongshu.com"} {
+		vm := goja.New()
+		// Creator and login retain their official layout, without accessing the DOM.
+		_ = vm.Set("host", host)
+		if _, err := vm.RunString(`var window = {}; window.top = window;
+var location = {hostname: host};` + xhsTabletScript); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestXHSCreatorBrowserIdentity(t *testing.T) {
+	opts := xhsPageOptions()
+	if opts.UserAgent != "" {
+		t.Fatal("must preserve the real engine UA")
+	}
+	if opts.Session != mygo.DefaultSession() {
+		t.Fatal("must preserve existing login session")
+	}
+	if runtime.GOOS != "darwin" {
+		if opts.UserAgentSuffix != "" {
+			t.Fatal("must not append Safari on Windows/Linux")
+		}
+		return
+	}
+	// The official creator page recognizes Safari through Version/x.y + Safari.
+	// A bare WKWebView UA lacks these tokens and fails that branch.
 	vm := goja.New()
-	// No document exists here: the script must exit before touching another site.
-	if _, err := vm.RunString(`var window = {}; window.top = window;
-var location = {hostname: 'passport.xiaohongshu.com'};` + xhsTabletScript); err != nil {
-		t.Fatal(err)
+	_ = vm.Set("suffix", opts.UserAgentSuffix)
+	value, err := vm.RunString(`const base = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+ function recognized(ua) { return ua.includes('Safari') && /Version\/(\d+)\.(\d+)/.test(ua); }
+ !recognized(base) && recognized(base + ' ' + suffix);`)
+	if err != nil || !value.ToBoolean() {
+		t.Fatalf("Safari identity not recognized: %v", err)
+	}
+	if !strings.Contains(opts.PreloadScript, embeddedNavigationScript) {
+		t.Fatal("in-app navigation lost")
 	}
 }
