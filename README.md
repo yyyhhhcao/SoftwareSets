@@ -4,9 +4,9 @@ MyEnjoy 是一款桌面软件，在同一个窗口中提供 **抖音、哔哩哔
 
 ## 使用截图
 
-红果短剧播放界面：
+红果内容浏览与平台切换菜单：
 
-![MyEnjoy 红果短剧播放界面](docs/screenshots/hongguo-player.webp)
+![MyEnjoy 红果内容网格与平台切换菜单](docs/screenshots/myenjoy-overview.png)
 
 ## 功能
 
@@ -17,7 +17,6 @@ MyEnjoy 是一款桌面软件，在同一个窗口中提供 **抖音、哔哩哔
 | 红果 | 浏览、搜索、播放短剧与漫剧，并保存本地观看进度。 |
 | 小红书 | 内嵌浏览、搜索、阅读笔记和登录；平板风格布局，网页跳转在软件内处理。 |
 | 百度贴吧 | 内嵌浏览贴吧和帖子、登录；平板风格布局，网页跳转在软件内处理。 |
-
 | 知乎 | 内嵌问答、搜索、专栏和登录；响应式平板布局，链接在应用内打开。 |
 
 点击左上角切换平台。快捷键为 `⌘1`—`⌘6`，Windows 上为 `Ctrl+1`—`Ctrl+6`，顺序与上表一致。可修改第五个平台的 `internal/app/webplatform/config.json`，填写名称、网址和本地图标文件名后重新构建。[查看配置和构建说明](internal/app/webplatform/README.md)。
