@@ -4,6 +4,9 @@ package app
 // A line with verbs is a template: tl fills in the values it finds there.
 // go test -run TestEnglishHasEveryString lists the strings it lacks.
 var enText = map[string]string{
+	"知乎":             "Zhihu",
+	"问答 · 发现 · 专栏":   "Questions · Discover · Columns",
+	"知乎页面暂时无法打开":     "Zhihu is temporarily unavailable",
 	"投稿":             "Publish",
 	"返回浏览":           "Back to browsing",
 	"抖音投稿 · 官方创作者中心": "Douyin publishing · Official Creator Center",

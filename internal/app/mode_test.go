@@ -560,12 +560,12 @@ func allModesApp(t *testing.T) (*app, *ui.Tester) {
 func TestCycleModeKey(t *testing.T) {
 	a, tt := allModesApp(t)
 	var got []appMode
-	for range 5 {
+	for range 6 {
 		tt.Key(0, ui.KeyM)
 		tt.Frame()
 		got = append(got, a.mode)
 	}
-	if want := []appMode{modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb, modeDouyin}; !slices.Equal(got, want) {
+	if want := []appMode{modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb, modeZhihu, modeDouyin}; !slices.Equal(got, want) {
 		t.Fatalf("M went %v, want %v", got, want)
 	}
 
@@ -584,16 +584,16 @@ func TestModeLayoutSettings(t *testing.T) {
 		t.Fatalf("a first launch saves order %q hidden %q", s.ModeOrder, s.HiddenModes)
 	}
 	a := settingsApp(t, `{"modeOrder":["youtube","douyin","bogus","youtube"],
-		"hiddenModes":["douyin","hongguo","xiaohongshu","custom-web","tiktok","bilibili","youtube","renren","tvbox","fanqie","live"]}`)
-	if got, want := a.modes.ordered(), []appMode{modeYouTube, modeDouyin, modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb, modeTikTok, modeRenren, modeTVBox, modeFanqie, modeLive}; !slices.Equal(got, want) {
+		"hiddenModes":["douyin","hongguo","xiaohongshu","custom-web","zhihu","tiktok","bilibili","youtube","renren","tvbox","fanqie","live"]}`)
+	if got, want := a.modes.ordered(), []appMode{modeYouTube, modeDouyin, modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb, modeZhihu, modeTikTok, modeRenren, modeTVBox, modeFanqie, modeLive}; !slices.Equal(got, want) {
 		t.Fatalf("order %v, want %v", got, want)
 	}
 	if got := a.modes.shown(); !slices.Equal(got, []appMode{modeYouTube}) {
 		t.Fatalf("with every mode hidden the lists show %v, want the first", got)
 	}
 	s := a.current()
-	if !slices.Equal(s.ModeOrder, []string{"youtube", "douyin", "bilibili", "hongguo", "xiaohongshu", "custom-web", "tiktok", "renren", "tvbox", "fanqie", "live"}) ||
-		!slices.Equal(s.HiddenModes, []string{"douyin", "bilibili", "hongguo", "xiaohongshu", "custom-web", "tiktok", "renren", "tvbox", "fanqie", "live"}) {
+	if !slices.Equal(s.ModeOrder, []string{"youtube", "douyin", "bilibili", "hongguo", "xiaohongshu", "custom-web", "zhihu", "tiktok", "renren", "tvbox", "fanqie", "live"}) ||
+		!slices.Equal(s.HiddenModes, []string{"douyin", "bilibili", "hongguo", "xiaohongshu", "custom-web", "zhihu", "tiktok", "renren", "tvbox", "fanqie", "live"}) {
 		t.Fatalf("saved order %q hidden %q", s.ModeOrder, s.HiddenModes)
 	}
 
@@ -609,12 +609,9 @@ func TestModeLayoutSettings(t *testing.T) {
 		t.Fatalf("restored order %v shown %v dock off %v", to.modes.ordered(), to.modes.shown(), to.dockOff)
 	}
 
-	a.modes.move(modeYouTube, 1)
-	a.modes.move(modeYouTube, 1)
-	a.modes.move(modeYouTube, 1)
-	a.modes.move(modeYouTube, 1)
-	a.modes.move(modeYouTube, 1)
-	a.modes.move(modeYouTube, 1)
+	for range defaultModeRank(modeYouTube) {
+		a.modes.move(modeYouTube, 1)
+	}
 	if got := a.modes.ordered(); !slices.Equal(got, modeLayout{}.ordered()) {
 		t.Fatalf("YouTube moved back to its default position: %v", got)
 	}
@@ -629,7 +626,7 @@ func TestModeListsFollowLayout(t *testing.T) {
 	a, tt := allModesApp(t)
 	a.modes.move(modeHongguo, -1)
 	a.modes.move(modeHongguo, -1)
-	for _, m := range []appMode{modeTikTok, modeBili, modeXiaohongshu, modeCustomWeb, modeYouTube, modeRenren, modeTVBox, modeFanqie, modeLive} {
+	for _, m := range []appMode{modeTikTok, modeBili, modeXiaohongshu, modeCustomWeb, modeZhihu, modeYouTube, modeRenren, modeTVBox, modeFanqie, modeLive} {
 		a.modes.hide(m, true)
 	}
 	if err := tt.Click("切换模式"); err != nil {
@@ -660,7 +657,7 @@ func TestModeSettingsPage(t *testing.T) {
 	t.Parallel()
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	tt := newTester(a)
-	for _, m := range []appMode{modeTikTok, modeBili, modeXiaohongshu, modeCustomWeb, modeYouTube, modeRenren, modeTVBox, modeFanqie, modeLive} {
+	for _, m := range []appMode{modeTikTok, modeBili, modeXiaohongshu, modeCustomWeb, modeZhihu, modeYouTube, modeRenren, modeTVBox, modeFanqie, modeLive} {
 		a.modes.hide(m, true)
 	}
 	a.openSettings(settingsChannels)
@@ -720,7 +717,7 @@ func TestProductionOffersBuiltInPlatformsAndWebTemplate(t *testing.T) {
 		mode appMode
 		key  string
 	}{
-		{modeDouyin, "1"}, {modeBili, "2"}, {modeHongguo, "3"}, {modeXiaohongshu, "4"}, {modeCustomWeb, "5"},
+		{modeDouyin, "1"}, {modeBili, "2"}, {modeHongguo, "3"}, {modeXiaohongshu, "4"}, {modeCustomWeb, "5"}, {modeZhihu, "6"},
 	} {
 		if got := modeKeyName(tc.mode); !strings.HasSuffix(got, tc.key) {
 			t.Errorf("shortcut for %s = %q, want %s", tc.mode, got, tc.key)

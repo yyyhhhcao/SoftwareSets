@@ -608,6 +608,7 @@ type app struct {
 	hg            *hgApp
 	bili          *biliApp
 	xhs           *xhsApp
+	zhihu         *zhihuApp
 	customWeb     *customWebApp
 	dyCreator     douyinCreator
 	yt            *ytApp
@@ -4631,6 +4632,7 @@ func Run() error {
 			a.hgClose()
 			a.biliClose()
 			a.xhsClose()
+			a.zhihuClose()
 			a.customWebClose()
 			a.closeDouyinCreator()
 			a.ytClose()

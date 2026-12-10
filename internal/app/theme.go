@@ -157,6 +157,8 @@ func paletteFor(dark bool, mode appMode) palette {
 		p.accent = fanqieAccent
 	case modeLive:
 		p.accent = liveAccent
+	case modeZhihu:
+		p.accent = ui.Hex("#1772f6")
 	case modeCustomWeb:
 		p.accent = ui.Hex("#4979d8")
 	case modeXiaohongshu:

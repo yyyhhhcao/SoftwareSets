@@ -46,6 +46,11 @@ var hongguoLogo = func() *ui.Bitmap {
 //go:embed hongguo_official.png
 var hongguoOfficialPNG []byte
 
+//go:embed zhihu_logo.png
+var zhihuLogoPNG []byte
+
+var zhihuLogo = mustDecodeBitmap(zhihuLogoPNG)
+
 //go:embed xiaohongshu_logo.png
 var xiaohongshuLogoPNG []byte
 

@@ -37,6 +37,7 @@ const (
 	modeLive
 	modeXiaohongshu
 	modeCustomWeb
+	modeZhihu
 )
 
 func (m appMode) String() string {
@@ -57,6 +58,8 @@ func (m appMode) String() string {
 		return "fanqie"
 	case modeLive:
 		return "live"
+	case modeZhihu:
+		return "zhihu"
 	case modeCustomWeb:
 		return "custom-web"
 	case modeXiaohongshu:
@@ -83,6 +86,8 @@ func parseAppMode(s string) appMode {
 		return modeFanqie
 	case "live", "mylive", "livehub":
 		return modeLive
+	case "zhihu":
+		return modeZhihu
 	case "custom-web":
 		return modeCustomWeb
 	case "xiaohongshu", "xhs", "rednote":
@@ -120,6 +125,8 @@ func modeTitle(m appMode) string {
 		return "MyFanqie"
 	case modeLive:
 		return "MyLive"
+	case modeZhihu:
+		return "知乎"
 	case modeCustomWeb:
 		return customPlatform.config.Name
 	case modeXiaohongshu:
@@ -146,6 +153,8 @@ func modeLogo(m appMode) *ui.Bitmap {
 		return fanqieLogo
 	case modeLive:
 		return liveLogo
+	case modeZhihu:
+		return zhihuLogo
 	case modeCustomWeb:
 		return customPlatform.logo
 	case modeXiaohongshu:
@@ -738,15 +747,15 @@ func (a *app) switchMode(next appMode) {
 }
 
 func supportedPlatform(m appMode) bool {
-	return m == modeDouyin || m == modeBili || m == modeHongguo || m == modeXiaohongshu || m == modeCustomWeb
+	return m == modeDouyin || m == modeBili || m == modeHongguo || m == modeXiaohongshu || m == modeCustomWeb || m == modeZhihu
 }
 
-const modeCount = int(modeCustomWeb) + 1
+const modeCount = int(modeZhihu) + 1
 
 // The zero-value layout presents these platforms first. A saved custom order
 // still takes precedence.
 var defaultModeOrder = [modeCount]appMode{
-	modeDouyin, modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb,
+	modeDouyin, modeBili, modeHongguo, modeXiaohongshu, modeCustomWeb, modeZhihu,
 	modeTikTok, modeYouTube, modeRenren, modeTVBox, modeFanqie, modeLive,
 }
 
@@ -947,6 +956,8 @@ func (a *app) suspendMode(m appMode) {
 		a.liveSuspend()
 	case modeCustomWeb:
 		a.customWebSuspend()
+	case modeZhihu:
+		a.zhihuSuspend()
 	case modeXiaohongshu:
 		a.xhsSuspend()
 	}
@@ -983,6 +994,8 @@ func (a *app) enterMode(m appMode) {
 		a.liveEnsureActiveLoaded()
 	case modeCustomWeb:
 		a.ensureCustomWeb()
+	case modeZhihu:
+		a.ensureZhihu()
 	case modeXiaohongshu:
 		a.ensureXHS()
 	case modeTikTok:
@@ -1059,6 +1072,7 @@ var modeAbout = [modeCount]struct{ short, sub string }{
 	modeTVBox:       {"MyTV", "TVBox 订阅 · T4 / CMS · 直播"},
 	modeFanqie:      {"番茄", "番茄小说 · 书架 · 阅读"},
 	modeLive:        {"聚合直播", "聚合直播 · 虎牙 · 斗鱼 · B站 · 抖音"},
+	modeZhihu:       {"知乎", "问答 · 发现 · 专栏"},
 	modeXiaohongshu: {"小红书", "发现 · 搜索 · 笔记"},
 	modeCustomWeb:   {customPlatform.config.Name, "兴趣社区 · 热帖 · 交流"},
 }
@@ -1077,6 +1091,8 @@ func modeKeyName(m appMode) string {
 		key = 4
 	case modeCustomWeb:
 		key = 5
+	case modeZhihu:
+		key = 6
 	default:
 		return onOff(runtime.GOOS == "darwin", "⌘", "Ctrl+") + strconv.Itoa(int(m)+1)
 	}

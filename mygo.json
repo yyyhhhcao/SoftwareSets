@@ -1,7 +1,7 @@
 {
   "name": "MyEnjoy",
   "identifier": "dev.margbug.mydouyin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "resources/icon.png",
   "out": "build.noindex",
   "macos": {

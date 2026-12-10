@@ -112,7 +112,7 @@ func (a *app) view(c *ui.Context) {
 		a.mainVideo.off = true
 	case modeLive:
 		a.mainVideo.off = true
-	case modeXiaohongshu, modeCustomWeb:
+	case modeXiaohongshu, modeCustomWeb, modeZhihu:
 		a.mainVideo.off = true
 	default:
 		a.mainVideo.off = a.dyCreator.open || giftOpen || a.group.open || a.picViewer.open || a.loginOpen && a.login.verify && a.web.v != nil
@@ -157,6 +157,7 @@ func (a *app) view(c *ui.Context) {
 			c.OnShortcut(ui.Cmd, ui.Key3, func() { a.switchMode(modeHongguo) })
 			c.OnShortcut(ui.Cmd, ui.Key4, func() { a.switchMode(modeXiaohongshu) })
 			c.OnShortcut(ui.Cmd, ui.Key5, func() { a.switchMode(modeCustomWeb) })
+			c.OnShortcut(ui.Cmd, ui.Key6, func() { a.switchMode(modeZhihu) })
 		} else {
 			// Keep legacy integration tests able to exercise dormant modes.
 			c.OnShortcut(ui.Cmd, ui.Key2, func() { a.switchMode(modeHongguo) })
@@ -285,6 +286,10 @@ func (a *app) view(c *ui.Context) {
 		}
 		if a.mode == modeCustomWeb {
 			a.customWebView(c)
+			return
+		}
+		if a.mode == modeZhihu {
+			a.zhihuView(c)
 			return
 		}
 		if a.mode == modeXiaohongshu {
@@ -2766,7 +2771,7 @@ func (a *app) showsPlayer() bool {
 		return false
 	case modeLive:
 		return a.livePlaying()
-	case modeXiaohongshu, modeCustomWeb:
+	case modeXiaohongshu, modeCustomWeb, modeZhihu:
 		return false
 	}
 	return len(a.pages) > 0 && a.cur().plays()
